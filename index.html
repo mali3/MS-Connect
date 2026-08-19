@@ -2,53 +2,80 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ea580c" />
     <meta name="google-site-verification" content="googlef5dc2fbb2d37619e" />
-    <title>MS Connect</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-      crossorigin=""
-    />
-    <style>
-      /* Custom scrollbar for webkit */
-      ::-webkit-scrollbar {
-        width: 8px;
+
+    <!-- SEO: these defaults are replaced per-route by the server (see server.ts)
+         and kept in sync on the client by components/Seo.tsx. -->
+    <title>Connect MS | Find MS Specialists, Rehab Centers &amp; Support Groups</title>
+    <meta name="description" content="Connect MS maps multiple sclerosis specialists, rehabilitation centers, support groups, FDA-approved treatments and active clinical trials in one free, searchable directory." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="author" content="Connect MS" />
+    <link rel="canonical" href="/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Connect MS" />
+    <meta property="og:title" content="Connect MS | Find MS Specialists, Rehab Centers &amp; Support Groups" />
+    <meta property="og:description" content="Connect MS maps multiple sclerosis specialists, rehabilitation centers, support groups, FDA-approved treatments and active clinical trials in one free, searchable directory." />
+    <meta property="og:image" content="/og-image.svg" />
+    <meta property="og:image:alt" content="Connect MS — a directory of multiple sclerosis care resources" />
+    <meta property="og:url" content="/" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Connect MS | Find MS Specialists, Rehab Centers &amp; Support Groups" />
+    <meta name="twitter:description" content="Connect MS maps multiple sclerosis specialists, rehabilitation centers, support groups, FDA-approved treatments and active clinical trials in one free, searchable directory." />
+    <meta name="twitter:image" content="/og-image.svg" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+    <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
+
+    <script type="application/ld+json" id="ld-json-site">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "/#website",
+            "name": "Connect MS",
+            "alternateName": "MS Connect",
+            "description": "A free directory of multiple sclerosis specialists, rehabilitation centers, support groups, treatments and clinical trials.",
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "NGO",
+            "@id": "/#organization",
+            "name": "Connect MS",
+            "alternateName": "MS Connect",
+            "description": "A volunteer-driven, non-profit platform connecting the multiple sclerosis community with specialized care and support.",
+            "email": "msorangeconnect@gmail.com",
+            "areaServed": "US"
+          }
+        ]
       }
-      ::-webkit-scrollbar-track {
-        background: #f1f1f1; 
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #cbd5e1; 
-        border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8; 
-      }
-      .leaflet-container {
-        width: 100%;
-        height: 100%;
-        z-index: 10;
-      }
-    </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-leaflet": "https://aistudiocdn.com/react-leaflet@^5.0.0",
-    "react-csv": "https://aistudiocdn.com/react-csv@^2.2.2"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
-</head>
-  <body class="bg-slate-50 text-slate-900 font-sans antialiased">
+    </script>
+
+    <link rel="stylesheet" href="/index.css" />
+  </head>
+  <body class="font-sans">
     <div id="root"></div>
-  <script type="module" src="/index.tsx"></script>
-</body>
+    <noscript>
+      <div style="max-width: 42rem; margin: 3rem auto; padding: 0 1.5rem; font-family: system-ui, sans-serif">
+        <h1>Connect MS</h1>
+        <p>
+          Connect MS is a free directory of multiple sclerosis specialists, rehabilitation centers, support groups,
+          FDA-approved treatments and active clinical trials. This site needs JavaScript enabled to display the
+          interactive resource map. Please enable JavaScript, or email
+          <a href="mailto:msorangeconnect@gmail.com">msorangeconnect@gmail.com</a> and we will help you find what you
+          need.
+        </p>
+      </div>
+    </noscript>
+    <script type="module" src="/index.tsx"></script>
+  </body>
 </html>

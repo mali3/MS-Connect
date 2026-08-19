@@ -1,0 +1,13 @@
+{
+  "name": "Connect MS",
+  "short_name": "Connect MS",
+  "description": "Find multiple sclerosis specialists, rehab centers, support groups, treatments and clinical trials.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff4eb",
+  "theme_color": "#ea580c",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

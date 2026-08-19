@@ -6,6 +6,9 @@ export enum ResourceType {
   NUTRITION = 'NUTRITION'
 }
 
+/** The map/directory can be filtered to one category or show everything. */
+export type ResourceFilter = ResourceType | 'ALL';
+
 export enum SubmissionStatus {
   APPROVED = 'APPROVED',
   PENDING = 'PENDING',

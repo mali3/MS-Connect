@@ -1,6 +1,10 @@
 {
-  "name": "MS Connect",
-  "description": "A comprehensive resource heatmap platform connecting Multiple Sclerosis patients with specialists, rehab centers, and support groups.",
-  "requestFramePermissions": ["geolocation"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "name": "Connect MS",
+  "description": "A directory and resource map connecting people with multiple sclerosis to specialists, rehabilitation centers, support groups, treatments and clinical trials.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

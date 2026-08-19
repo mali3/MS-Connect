@@ -42,6 +42,29 @@ const fetchCSVTextWithFallback = async (rawUrl: string): Promise<string> => {
   throw lastError || new Error('All CSV fetch endpoints failed');
 };
 
+/**
+ * Deterministic id derived from a row's identifying fields.
+ *
+ * Ids used to embed the CSV row number, so inserting one row into the Google
+ * Sheet renumbered everything below it: the pinned map marker jumped to a
+ * different clinic and the dedupe pass could discard real entries.
+ */
+const stableId = (prefix: string, ...parts: (string | undefined)[]): string => {
+  const seed = parts.filter(Boolean).join('|').toLowerCase();
+  let hash = 5381;
+  for (let i = 0; i < seed.length; i++) {
+    hash = ((hash << 5) + hash + seed.charCodeAt(i)) >>> 0;
+  }
+  const slug = seed.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 28);
+  return `${prefix}_${hash.toString(36)}_${slug}`;
+};
+
+/** Pulls the first phone-shaped substring out of a free-text contact field. */
+const extractPhone = (value: string): string | undefined => {
+  const match = value.match(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/);
+  return match ? match[0].trim() : undefined;
+};
+
 export const CSVService = {
   fetchExternalData: async (url: string, defaultType: ResourceType = ResourceType.SPECIALIST): Promise<Resource[]> => {
     try {
@@ -65,6 +88,7 @@ export const CSVService = {
       clinicName: findHeader(['clinic name', 'facility', 'organization', 'center name', 'group name']),
       address: findHeader(['address', 'street', 'location']),
       city: findHeader(['city', 'town']),
+      state: findHeader(['state', 'province']),
       zip: findHeader(['zip', 'postal', 'post']),
       lat: findHeader(['lat', 'latitude']),
       lng: findHeader(['lng', 'long', 'longitude']),
@@ -151,6 +175,10 @@ export const CSVService = {
       const cityVal = idx.city !== -1 ? values[idx.city] : '';
       const zipVal = idx.zip !== -1 ? values[idx.zip] : '';
       const urlVal = idx.url !== -1 ? values[idx.url] : undefined;
+      // The sheets carry a State column that used to be dropped, forcing the map
+      // to guess a state from zip prefixes.
+      const stateVal = idx.state !== -1 ? (values[idx.state] || '').trim() : '';
+      const phoneVal = contactInfo ? extractPhone(contactInfo) : undefined;
 
       // Filter out invalid/empty rows or standalone URL rows accidentally placed in name field
       const isInvalidName = !displayName || 
@@ -160,19 +188,20 @@ export const CSVService = {
         (displayName.startsWith('Resource ') && !addressVal && !cityVal && !zipVal && !urlVal);
 
       if (!isInvalidName && !isNaN(lat) && !isNaN(lng)) {
-        const cleanSlug = displayName.toLowerCase().replace(/[^a-z0-9]/g, '_').substring(0, 30);
         const prefix = type === ResourceType.REHAB ? 'rehab' : type === ResourceType.SUPPORT ? 'support' : 'spec';
         resources.push({
-          id: `${prefix}_${i}_${cleanSlug}`,
+          id: stableId(prefix, displayName, addressVal, cityVal, zipVal),
           name: displayName,
           address: addressVal,
           city: cityVal,
+          state: stateVal || undefined,
           zip: zipVal,
           lat,
           lng,
           type,
           description: finalDesc,
           url: urlVal,
+          phone: phoneVal,
           status: SubmissionStatus.APPROVED,
           isExternal: true
         });
