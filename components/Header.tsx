@@ -1,19 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { NAV_ROUTES, PageKey, RouteMeta, SITE_NAME, routeByKey } from '../seo';
+import Logo from './Logo';
 
 interface HeaderProps {
   currentPage: PageKey;
   onNavigate: (key: PageKey) => void;
 }
-
-const Logo: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-600 shadow-glow ${className}`}>
-    <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="currentColor" aria-hidden="true">
-      <path d="M12 2C7.9 2 4.6 5.2 4.6 9.1c0 5.1 6.3 11.4 7.1 12.2a.5.5 0 0 0 .7 0c.8-.8 7.1-7.1 7.1-12.2C19.4 5.2 16.1 2 12 2Z" />
-      <circle cx="12" cy="9.1" r="3" fill="#ea580c" />
-    </svg>
-  </span>
-);
 
 const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -105,7 +97,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
           className="group flex shrink-0 items-center gap-2.5 rounded-lg"
           aria-label={SITE_NAME + ' home'}
         >
-          <Logo className="transition-transform duration-300 group-hover:scale-105 group-active:scale-95" />
+          <Logo className="h-9 w-9 rounded-xl shadow-glow transition-transform duration-300 group-hover:scale-105 group-active:scale-95" />
           <span className="text-lg font-extrabold tracking-tight text-stone-900 sm:text-xl">{SITE_NAME}</span>
         </a>
 

@@ -1,5 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Connect MS">
-  <rect width="64" height="64" rx="14" fill="#ea580c"/>
-  <path d="M32 14c-7.2 0-13 5.6-13 12.5 0 8.9 11 20 12.4 21.4a.9.9 0 0 0 1.2 0C34 46.5 45 35.4 45 26.5 45 19.6 39.2 14 32 14Z" fill="#fff"/>
-  <circle cx="32" cy="26.5" r="5.2" fill="#ea580c"/>
+  <defs>
+    <linearGradient id="cms-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f97316" />
+      <stop offset="1" stop-color="#c2410c" />
+    </linearGradient>
+    <!-- White map pin with the care cross knocked out, so the tile shows through. -->
+    <mask id="cms-pin">
+      <rect width="64" height="64" fill="black" />
+      <circle cx="32" cy="26.25" r="13.125" fill="white" />
+      <path d="M20.7 32.4 L43.3 32.4 L32 55 Z" fill="white" />
+      <rect x="26.0625" y="24.125" width="11.875" height="4.25" rx="1.1" fill="black" />
+      <rect x="29.875" y="20.3125" width="4.25" height="11.875" rx="1.1" fill="black" />
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#cms-tile)" />
+  <rect width="64" height="64" fill="#ffffff" mask="url(#cms-pin)" />
 </svg>

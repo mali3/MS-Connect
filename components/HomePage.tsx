@@ -38,13 +38,13 @@ const TABS: TabDef[] = [
     id: ResourceType.SPECIALIST,
     label: 'MS Specialists',
     shortLabel: 'Specialists',
-    icon: icon('M12 4v16m8-8H4'),
+    icon: icon('M16 7a4 4 0 11-8 0 4 4 0 018 0zM5 21a7 7 0 0114 0'),
   },
   {
     id: ResourceType.REHAB,
     label: 'Rehab Centers',
     shortLabel: 'Rehab',
-    icon: icon('M13 10V3L4 14h7v7l9-11h-7z'),
+    icon: icon('M20.8 5.6a5.4 5.4 0 00-7.6 0L12 6.8l-1.2-1.2a5.4 5.4 0 10-7.6 7.6L12 21.8l8.8-8.6a5.4 5.4 0 000-7.6z'),
   },
   {
     id: ResourceType.SUPPORT,

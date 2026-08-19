@@ -8,12 +8,18 @@
   <rect width="1200" height="630" fill="url(#bg)"/>
   <circle cx="1060" cy="120" r="180" fill="#fdba74" opacity=".45"/>
   <circle cx="120" cy="560" r="150" fill="#fb923c" opacity=".35"/>
-  <g transform="translate(90 210)">
-    <rect width="76" height="76" rx="18" fill="#ea580c"/>
-    <path d="M38 16c-8.6 0-15.5 6.7-15.5 14.9 0 10.6 13.1 23.8 14.8 25.5a1 1 0 0 0 1.4 0c1.7-1.7 14.8-14.9 14.8-25.5C53.5 22.7 46.6 16 38 16Z" fill="#fff"/>
-    <circle cx="38" cy="30.9" r="6.2" fill="#ea580c"/>
+  <g transform="translate(90 206)">
+    <mask id="ogpin">
+      <rect width="88" height="88" fill="black"/>
+      <circle cx="44" cy="36.1" r="18.05" fill="white"/>
+      <path d="M28.5 44.6 L59.5 44.6 L44 75.6 Z" fill="white"/>
+      <rect x="35.83" y="33.17" width="16.33" height="5.85" rx="1.5" fill="black"/>
+      <rect x="41.09" y="27.93" width="5.85" height="16.33" rx="1.5" fill="black"/>
+    </mask>
+    <rect width="88" height="88" rx="19.25" fill="#ea580c"/>
+    <rect width="88" height="88" fill="#ffffff" mask="url(#ogpin)"/>
   </g>
-  <text x="196" y="268" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="800" fill="#1c1917">Connect MS</text>
+  <text x="200" y="272" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="800" fill="#1c1917">Connect MS</text>
   <text x="90" y="380" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="600" fill="#7c2d12">MS specialists, rehab centers, support groups,</text>
   <text x="90" y="436" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="600" fill="#7c2d12">treatments and clinical trials — all in one map.</text>
   <rect x="90" y="486" width="300" height="64" rx="32" fill="#1c1917"/>

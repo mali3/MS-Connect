@@ -28,8 +28,15 @@
     <meta name="twitter:description" content="Connect MS maps multiple sclerosis specialists, rehabilitation centers, support groups, FDA-approved treatments and active clinical trials in one free, searchable directory." />
     <meta name="twitter:image" content="/og-image.svg" />
 
+    <!-- SVG first for modern browsers; .ico is the fallback that fills the
+         Windows taskbar and older tab strips. -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="mask-icon" href="/favicon.svg" color="#ea580c" />
+    <meta name="msapplication-TileColor" content="#ea580c" />
+    <meta name="msapplication-TileImage" content="/icon-192.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />

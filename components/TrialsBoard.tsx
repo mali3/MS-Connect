@@ -189,12 +189,12 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
           <colgroup>
             {/* These add up to exactly 100%; the previous set summed to 115% and
                 pushed the last column out of the container. */}
-            <col className="w-[26%]" />
+            <col className="w-[25%]" />
             <col className="w-[11%]" />
-            <col className="w-[16%]" />
             <col className="w-[15%]" />
-            <col className="w-[7%]" />
-            <col className="w-[10%]" />
+            <col className="w-[14%]" />
+            <col className="w-[9%]" />
+            <col className="w-[11%]" />
             <col className="w-[15%]" />
           </colgroup>
           <thead className="sticky top-0 z-20">

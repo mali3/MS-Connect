@@ -1,5 +1,6 @@
 import React from 'react';
 import { NAV_ROUTES, PageKey, SITE_EMAIL, SITE_NAME, routeByKey } from '../seo';
+import Logo from './Logo';
 
 interface FooterProps {
   onNavigate: (key: PageKey) => void;
@@ -20,12 +21,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
             <div className="mb-4 flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600">
-                <svg viewBox="0 0 24 24" className="h-4 w-4 text-white" fill="currentColor" aria-hidden="true">
-                  <path d="M12 2C7.9 2 4.6 5.2 4.6 9.1c0 5.1 6.3 11.4 7.1 12.2a.5.5 0 0 0 .7 0c.8-.8 7.1-7.1 7.1-12.2C19.4 5.2 16.1 2 12 2Z" />
-                  <circle cx="12" cy="9.1" r="3" fill="#ea580c" />
-                </svg>
-              </span>
+              <Logo className="h-8 w-8" />
               <span className="text-lg font-extrabold tracking-tight text-white">{SITE_NAME}</span>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-stone-300">
