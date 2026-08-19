@@ -68,6 +68,12 @@ async function startServer() {
     res.json({ status: "ok" });
   });
 
+  // Google Site Verification Route
+  app.get("/googlef5dc2fbb2d37619e.html", (_req, res) => {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.send("google-site-verification: googlef5dc2fbb2d37619e.html");
+  });
+
   // Vite middleware for development vs production
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
