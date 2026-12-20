@@ -267,3 +267,10 @@ Worth knowing before building on this:
   last resort, so a marker may be off by a few blocks.
 - **Nothing here is medical advice.** A listing is not an endorsement, and the treatment and trial data is
   informational only.
+
+  ## CMS-00 Baseline Validation
+
+The refactored ConnectMS application is undergoing technical baseline
+validation in a separate Vercel preview environment before production
+deployment. Existing Google Sheets integrations and Google Search Console
+verification must be preserved.
