@@ -70,13 +70,6 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
         </button>
       </div>
 
-      <div className="border-b border-brand-100 bg-brand-50/70 px-5 py-3 text-xs leading-relaxed text-stone-700 sm:px-6">
-        <strong className="font-semibold text-stone-900">Educational resource only:</strong> Listings are compiled from
-        public sources and are not clinically verified, endorsed, or a substitute for personalized medical advice.
-        Always confirm medication details, dosing, and safety information with a qualified healthcare professional and
-        the linked prescribing or source documentation.
-      </div>
-
       {/* ------------------------------------------------- mobile filter panel */}
       <div className="grid grid-cols-1 gap-3 border-b border-brand-100 bg-brand-50/40 p-4 sm:grid-cols-2 md:hidden">
         <div>
@@ -259,7 +252,7 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
           Showing <span className="text-brand-700">{visibleTreatments.length}</span> of {filteredTreatments.length}{' '}
           matching treatments ({treatments.length} total)
         </span>
-        <span>Educational info only &mdash; confirm with your clinician &amp; official sources</span>
+        <span>Compiled from publicly available sources</span>
       </div>
     </div>
   );

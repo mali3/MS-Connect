@@ -133,7 +133,7 @@ const App: React.FC = () => {
 
   const renderTreatmentsPage = () => (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-10 text-center">
+      <div className="mb-8 text-center">
         <h1 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
           MS treatments &amp; disease-modifying therapies
         </h1>
@@ -143,6 +143,87 @@ const App: React.FC = () => {
           healthcare professional.
         </p>
       </div>
+
+      <aside
+        role="note"
+        aria-labelledby="treatments-medical-notice-heading"
+        className="mb-8 rounded-2xl border border-amber-300/90 bg-amber-50/90 p-5 text-left text-sm leading-relaxed text-stone-800 shadow-sm sm:p-6"
+      >
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-amber-900"
+          >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.2">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+              />
+            </svg>
+          </span>
+          <div className="min-w-0 flex-1 space-y-3">
+            <h2 id="treatments-medical-notice-heading" className="text-base font-bold text-stone-900">
+              Important medical information
+            </h2>
+            <p>
+              This treatment directory is provided for educational and informational purposes. Information has been
+              compiled from publicly available resources, including the National Multiple Sclerosis Society.
+            </p>
+            <p>
+              Treatment options, indications, administration guidelines and safety information may change over time.
+              This information is not intended to provide medical advice, diagnosis, treatment recommendations or an
+              endorsement of any medication.
+            </p>
+            <p>
+              Always consult your healthcare professional and the current FDA-approved prescribing information before
+              making treatment decisions.
+            </p>
+            <ul
+              aria-label="Treatment reference resources"
+              className="flex flex-col gap-2 border-t border-amber-200/90 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2"
+            >
+              <li>
+                <a
+                  href="https://www.nationalmssociety.org/managing-ms/treating-ms/disease-modifying-therapies"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-brand-800 underline decoration-brand-400 underline-offset-2 transition hover:text-brand-950"
+                >
+                  National Multiple Sclerosis Society
+                  <svg className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                    />
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.accessdata.fda.gov/scripts/cder/daf/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-brand-800 underline decoration-brand-400 underline-offset-2 transition hover:text-brand-950"
+                >
+                  FDA Drugs@FDA
+                  <svg className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                    />
+                  </svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
       <TreatmentsBoard treatments={treatments} />
     </div>
   );
