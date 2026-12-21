@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import MapBoard from './MapBoard';
 import { Resource, ResourceFilter, ResourceType } from '../types';
-import { PageKey, SITE_NAME } from '../seo';
+import { PageKey } from '../seo';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface HomePageProps {
@@ -21,8 +21,8 @@ interface TabDef {
   icon: React.ReactNode;
 }
 
-const icon = (path: string) => (
-  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+const icon = (path: string, className = 'h-4 w-4') => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
     <path strokeLinecap="round" strokeLinejoin="round" d={path} />
   </svg>
 );
@@ -56,28 +56,51 @@ const TABS: TabDef[] = [
 
 const STEPS = [
   {
-    n: 1,
+    id: 'local-resources',
     title: 'Find Local Resources',
-    body: 'Use the map to locate certified MS specialists, specialized rehabilitation clinics and support groups near your zip code. Widen the search radius to cover more ground.',
-    cta: 'Explore the resource map',
+    body: 'Find MS specialists, rehabilitation centers and support groups near you.',
+    cta: 'Explore the map',
     action: 'map' as const,
     tint: 'bg-brand-500',
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"
+        />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    ),
   },
   {
-    n: 2,
+    id: 'treatments',
     title: 'Explore Treatments',
-    body: 'Learn about FDA-approved disease-modifying therapies, how they are administered and what they are indicated for, so you can have an informed conversation with your care team.',
-    cta: 'View treatments guide',
+    body: 'Learn about treatment options to discuss with your healthcare team.',
+    cta: 'View treatments',
     action: 'TREATMENTS' as const,
     tint: 'bg-brand-600',
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M10.5 20.5l10-10a4.95 4.95 0 10-7-7l-10 10a4.95 4.95 0 107 7zM8.5 8.5l7 7"
+        />
+      </svg>
+    ),
   },
   {
-    n: 3,
+    id: 'clinical-trials',
     title: 'Discover Clinical Trials',
-    body: 'Search active clinical research and observational studies currently recruiting people with MS, and find emerging therapies and research opportunities near you.',
+    body: 'Explore MS research studies and review their eligibility information.',
     cta: 'Browse clinical trials',
     action: 'TRIALS' as const,
     tint: 'bg-brand-700',
+    icon: icon(
+      'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
+      'h-5 w-5',
+    ),
   },
 ];
 
@@ -222,6 +245,63 @@ const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
+      {/* ------------------------------------------------------ Getting started */}
+      <section
+        id="getting-started"
+        aria-labelledby="getting-started-heading"
+        className="border-b border-brand-200/70 bg-white/50"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+          <div className="reveal mx-auto mb-6 max-w-2xl text-center sm:mb-7">
+            <h2 id="getting-started-heading" className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+              Getting Started
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-stone-600 sm:text-base">
+              What would you like to explore today?
+            </p>
+          </div>
+
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+            {STEPS.map((step, index) => (
+              <li
+                key={step.id}
+                className="reveal group flex h-full flex-col rounded-2xl border border-brand-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
+                style={{ transitionDelay: `${index * 60}ms` }}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white transition-transform duration-300 group-hover:scale-105 ${step.tint}`}
+                    aria-hidden="true"
+                  >
+                    {step.icon}
+                  </span>
+                  <h3 className="text-base font-bold leading-snug text-stone-900 sm:text-lg">{step.title}</h3>
+                </div>
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-stone-600">{step.body}</p>
+                <button
+                  type="button"
+                  aria-label={`${step.cta}: ${step.title}`}
+                  onClick={() => (step.action === 'map' ? scrollToId('resource-map') : onNavigate(step.action))}
+                  className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200/90 bg-brand-50/80 px-4 py-2.5 text-sm font-bold text-brand-800 transition-colors hover:border-brand-500 hover:bg-brand-600 hover:text-white sm:w-auto sm:self-start"
+                >
+                  <span>{step.cta}</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* ----------------------------------------------------------- Map board */}
       <section id="resource-map" aria-labelledby="resource-map-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="reveal mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -279,64 +359,6 @@ const HomePage: React.FC<HomePageProps> = ({
 
         <div className="reveal">
           <MapBoard resources={resources} activeTab={activeTab} isLoading={isLoading} />
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------ Getting started */}
-      <section
-        id="getting-started"
-        aria-labelledby="getting-started-heading"
-        className="border-t border-brand-200/70 bg-white/40"
-      >
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div className="reveal mx-auto mb-12 max-w-2xl text-center">
-            <p className="inline-flex items-center rounded-full bg-brand-100 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-brand-800">
-              Guide &amp; navigation
-            </p>
-            <h2 id="getting-started-heading" className="mt-4 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
-              Getting started
-            </h2>
-            <p className="mt-4 text-balance text-base leading-relaxed text-stone-600">
-              Whether you were diagnosed last week or have been managing MS for years, here is how to use {SITE_NAME} to
-              find what you need quickly.
-            </p>
-          </div>
-
-          <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {STEPS.map((step, index) => (
-              <li
-                key={step.n}
-                className="reveal group flex flex-col rounded-2xl border border-brand-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-xl sm:p-7"
-                style={{ transitionDelay: `${index * 90}ms` }}
-              >
-                <span
-                  className={`mb-5 grid h-11 w-11 place-items-center rounded-xl text-base font-black text-white transition-transform duration-300 group-hover:scale-110 ${step.tint}`}
-                  aria-hidden="true"
-                >
-                  {step.n}
-                </span>
-                <h3 className="mb-2 text-lg font-bold text-stone-900">{step.title}</h3>
-                <p className="mb-6 flex-1 text-sm leading-relaxed text-stone-600">{step.body}</p>
-                <button
-                  type="button"
-                  onClick={() => (step.action === 'map' ? scrollToId('resource-map') : onNavigate(step.action))}
-                  className="inline-flex items-center gap-1.5 self-start text-sm font-bold text-brand-600 transition-colors hover:text-brand-700"
-                >
-                  {step.cta}
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    aria-hidden="true"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
