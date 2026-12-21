@@ -172,7 +172,10 @@ const App: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ replyTo: contactForm.email, subject, text }),
       });
-      if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || data.success !== true || data.delivered !== true) {
+        throw new Error(`Request failed with ${res.status}`);
+      }
       setContactState('sent');
       setContactForm({ name: '', email: '', message: '' });
     } catch (err) {

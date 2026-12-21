@@ -2,10 +2,11 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   server: {
     port: 3000,
     host: '0.0.0.0',
+    ...(command === 'serve' ? { allowedHosts: true } : {}),
   },
   plugins: [react()],
   build: {
@@ -25,4 +26,4 @@ export default defineConfig({
       '@': path.resolve(__dirname, '.'),
     },
   },
-});
+}));

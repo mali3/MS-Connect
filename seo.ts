@@ -8,7 +8,14 @@
 
 export const SITE_NAME = 'Connect MS';
 export const SITE_ALTERNATE_NAME = 'MS Connect';
-export const SITE_EMAIL = 'msorangeconnect@gmail.com';
+export const SITE_EMAIL = 'navigating.ms.together@gmail.com';
+export const PRODUCTION_ORIGIN = 'https://www.connect-ms.com';
+
+/** Matches Vercel preview/deployment domains so they are never indexed. */
+export const isPreviewHostname = (hostname: string): boolean => {
+  const normalized = hostname.trim().toLowerCase().replace(/:\d+$/, '');
+  return normalized.endsWith('.vercel.app');
+};
 
 export const DEFAULT_DESCRIPTION =
   'Connect MS maps multiple sclerosis specialists, rehabilitation centers, support groups, FDA-approved treatments and active clinical trials in one free, searchable directory.';

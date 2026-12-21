@@ -96,7 +96,10 @@ const SubmissionForm: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ replyTo: formData.email, subject, text }),
       });
-      if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || data.success !== true || data.delivered !== true) {
+        throw new Error(`Request failed with ${res.status}`);
+      }
       setStatus('sent');
     } catch (error) {
       console.error('[SubmissionForm] Submission failed:', error);
