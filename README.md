@@ -1,8 +1,8 @@
 # Connect MS
 
-A free, non-profit directory that maps multiple sclerosis specialists, rehabilitation centers and support groups,
-alongside FDA-approved treatments and active clinical trials — so people living with MS, their families and their
-caregivers can find all of it in one place instead of across a dozen sites.
+A free, student-led community initiative connecting people living with MS, their families and caregivers with helpful
+resources — mapping multiple sclerosis specialists, rehabilitation centers and support groups alongside FDA-approved
+treatments and active clinical trials.
 
 Listings are read live from published Google Sheets, so the directory can be maintained by non-developers without a
 deploy.
@@ -45,9 +45,8 @@ npm run dev
 The app runs at <http://localhost:3000>. Express serves the API and, in development, proxies everything else through
 Vite middleware with hot reload.
 
-`.env` is optional for local work. Without it the site is fully browsable; form submissions are logged to the server
-console instead of emailed, the staff portal is disabled, and the optional AI features return a graceful "not
-configured" message.
+`.env` is optional for local work. Public submissions, the staff portal, and optional AI features are disabled by
+default and return HTTP `503`.
 
 ---
 
@@ -58,17 +57,19 @@ Copy `.env.example` to `.env` and fill in what you need. **`.env` is git-ignored
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
 | `PORT` | No | `3000` | Port the Express server binds to. Most hosts inject this automatically. |
+| `ENABLE_PUBLIC_SUBMISSIONS` | No | off | Server-side guard for `/api/send-email`. Must be `'true'` to enable mail sending; otherwise fails closed with HTTP `503`. |
 | `SMTP_HOST` | No | `smtp.gmail.com` | SMTP server for outgoing mail. |
 | `SMTP_PORT` | No | `465` | SMTP port. `465` implies TLS. |
 | `SMTP_USER` | For email | — | Authenticated mailbox. Also used as the `From` address. |
 | `SMTP_PASS` | For email | — | SMTP password. For Gmail this must be an [App Password](https://myaccount.google.com/apppasswords), not the account password. |
-| `CONTACT_INBOX` | No | `msorangeconnect@gmail.com` | Where contact and registration submissions are delivered. |
-| `ADMIN_PASSWORD` | For `/admin` | — | Password for the staff portal. **If unset, the portal is disabled entirely.** |
-| `GEMINI_API_KEY` | No | — | Enables AI message summaries and zip-code geocoding. Server-side only — never sent to the browser. |
-| `GEMINI_MODEL` | No | `gemini-3-flash-preview` | Model used for the AI features. |
+| `CONTACT_INBOX` | No | `navigating.ms.together@gmail.com` | Official ConnectMS inbox for contact and registration inquiries. |
+| `ADMIN_PASSWORD` | Reserved | — | Reserved; `/api/admin/login` currently fails closed with HTTP `503` even if this variable is set. |
+| `ENABLE_AI_FEATURES` | No | off | Server-side guard for optional Gemini endpoints. Must be `'true'` to enable AI features; otherwise returns HTTP `503`. |
+| `GEMINI_API_KEY` | No | — | Optional Gemini key (server-side only — never sent to the browser). |
+| `GEMINI_MODEL` | No | `gemini-3-flash-preview` | Model used when optional AI features are explicitly enabled. |
 
-If `SMTP_USER` or `SMTP_PASS` is missing, submissions are written to the server log in full rather than silently
-dropped, so nothing is lost while email is being configured.
+When public submissions are disabled or SMTP credentials are unset, `/api/send-email` returns HTTP `503` and does not
+log private submission contents.
 
 ---
 
@@ -78,7 +79,7 @@ dropped, so nothing is lost while email is being configured.
 | --- | --- |
 | `npm run dev` | Start the Express server with Vite middleware and hot reload on port 3000. |
 | `npm run typecheck` | Run `tsc --noEmit`. Should always exit 0. |
-| `npm run build` | Typecheck, build the client into `dist/`, and bundle the server to `dist/server.cjs`. |
+| `npm run build` | Typecheck, build the client into `dist/`, prerender per-route SEO HTML, and bundle Express to `dist-server/server.cjs`. |
 | `npm start` | Run the production build. Set `NODE_ENV=production`. |
 
 ---
@@ -101,8 +102,8 @@ Published Google Sheets (CSV)
 - **Live data** comes from five published Google Sheets read directly in the browser. If a fetch fails, the previously
   loaded rows stay on screen rather than the list emptying out.
 - **Static fallback data** is bundled in `constants.ts` so the map is never blank on first paint.
-- **Locally submitted resources** (from `/register`) are held in `localStorage` with `PENDING` status until a moderator
-  reviews them at `/admin`.
+- **Online submissions** (`/contact` and `/register`) are temporarily disabled; those pages direct users to email
+  `navigating.ms.together@gmail.com` and do not persist new submissions in browser `localStorage`.
 - **Coordinates** come from a `lat`/`lng` column when present, otherwise from a zip-code lookup table, otherwise from a
   city-name fallback. Markers that land on identical coordinates are fanned out by roughly 0.15 mi so each stays
   clickable; the popup says so when a marker has been nudged.
@@ -175,9 +176,9 @@ Rows with no usable name are skipped. Edits appear on the site within five minut
 | `/treatments` | FDA-approved disease-modifying therapies |
 | `/clinical-trials` | Clinical trials and observational studies |
 | `/about` | Mission statement |
-| `/contact` | Feedback form |
-| `/register` | Submit a clinic, rehab center or support group |
-| `/admin` | Staff portal (`noindex`, requires `ADMIN_PASSWORD`) |
+| `/contact` | Temporarily unavailable online form notice with official email |
+| `/register` | Temporarily unavailable online registration notice with official email |
+| `/admin` | Staff portal placeholder (`noindex`, currently unavailable) |
 
 ---
 
@@ -185,13 +186,13 @@ Rows with no usable name are skipped. Edits appear on the site within five minut
 
 | Endpoint | Method | Notes |
 | --- | --- | --- |
-| `/api/health` | GET | Liveness check. |
-| `/api/send-email` | POST | Contact and registration submissions. Recipient is fixed server-side. Rate limited to 10 per 15 min. |
-| `/api/admin/login` | POST | Constant-time password check. Rate limited to 8 per 15 min. |
-| `/api/ai/summarize` | POST | One-line summary of a contact message. |
-| `/api/ai/geocode-zip` | POST | Resolves a zip code the static table does not cover. |
-| `/robots.txt` | GET | Generated from the request host. |
-| `/sitemap.xml` | GET | Generated from the route table in `seo.ts`. |
+| `/api/health` | GET | Liveness check returning `{"status":"ok"}`. |
+| `/api/send-email` | POST | Temporarily fails closed with HTTP `503` unless `ENABLE_PUBLIC_SUBMISSIONS=true` and SMTP is configured. |
+| `/api/admin/login` | POST | Fails closed with HTTP `503` until full staff authentication is implemented. |
+| `/api/ai/summarize` | POST | Optional AI endpoint; disabled by default (`503`). |
+| `/api/ai/geocode-zip` | POST | Optional AI endpoint; disabled by default (`503`). |
+| `/robots.txt` | GET | Disallows indexing on Preview deployments / `*.vercel.app` hosts. |
+| `/sitemap.xml` | GET | Lists the six public canonical URLs on `https://www.connect-ms.com` (excludes `/admin`). |
 
 ---
 
@@ -202,14 +203,14 @@ prevent that:
 
 1. **Server-side injection** — `server.ts` rewrites `<title>`, description, canonical, Open Graph and Twitter tags into
    the HTML shell before it is sent, based on the requested path.
-2. **Client-side sync** — `components/Seo.tsx` updates the same tags plus JSON-LD (`WebSite`, `NGO`, `WebPage`,
+2. **Client-side sync** — `components/Seo.tsx` updates the same tags plus JSON-LD (`WebSite`, `Organization`, `WebPage`,
    `BreadcrumbList`) during in-app navigation.
 
 Both read from the same route table in `seo.ts`, so **adding a page means adding one entry there** and it is picked up
 by the header, footer, sitemap and metadata automatically.
 
-`robots.txt` and `sitemap.xml` derive absolute URLs from the incoming request host, so no domain is hardcoded and
-staging environments do not advertise production URLs.
+Canonical URLs, `robots.txt` Sitemap URLs, and `sitemap.xml` entries use `https://www.connect-ms.com`. Preview
+deployments (`VERCEL_ENV=preview` or `*.vercel.app` hosts) emit `noindex, nofollow` and `Disallow: /`.
 
 Verify locally:
 
@@ -229,8 +230,8 @@ npm run build
 NODE_ENV=production npm start
 ```
 
-`npm run build` produces `dist/` (hashed client assets, served with a one-year immutable cache) and `dist/server.cjs`
-(the bundled Express server). `index.html` is always served `no-cache` so deploys take effect immediately.
+`npm run build` produces `dist/` (hashed client assets and prerendered per-route HTML) and `dist-server/server.cjs`
+(the bundled Express server, kept outside the public `dist/` output directory).
 
 Set every environment variable your host needs before starting. The server listens on `0.0.0.0:$PORT`.
 
@@ -246,8 +247,8 @@ Set every environment variable your host needs before starting. The server liste
   `define` block, which would inline it into the public bundle.
 - `/api/send-email` fixes the recipient server-side and strips CR/LF from user input so submissions cannot be used to
   send mail to arbitrary addresses or inject SMTP headers.
-- The staff portal is a lightweight shared-password gate, not per-user authentication. Treat it as a speed bump and use
-  a strong `ADMIN_PASSWORD`.
+- The staff portal is currently disabled and `/api/admin/login` always returns HTTP `503` even if `ADMIN_PASSWORD` is
+  set, until full staff authentication and authorization are implemented.
 
 ---
 
@@ -255,9 +256,9 @@ Set every environment variable your host needs before starting. The server liste
 
 Worth knowing before building on this:
 
-- **Moderation state is per-browser.** Approvals, rejections and submitted resources live in `localStorage`, so a
-  submission made on one device is only visible to a moderator on that same device. Email remains the reliable
-  delivery path. Moving this to a real database is the single biggest upgrade available.
+- **Online submissions and moderation are not yet live.** `/contact`, `/register`, and `/admin` display temporary
+  unavailable notices while secure server-side workflows are built. Previously stored browser data is not deleted
+  automatically.
 - **Sheets are fetched from the browser.** When Google's CORS headers are unavailable, `csvService.ts` falls back to
   public proxies (`corsproxy.io`, `allorigins.win`), which means a third party sees the sheet URLs. Fetching
   server-side would remove that dependency.

@@ -252,7 +252,7 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
           Showing <span className="text-brand-700">{visibleTreatments.length}</span> of {filteredTreatments.length}{' '}
           matching treatments ({treatments.length} total)
         </span>
-        <span>Verified via NMSS &amp; Mayo Clinic</span>
+        <span>Compiled from publicly available sources</span>
       </div>
     </div>
   );

@@ -331,8 +331,8 @@ const HomePage: React.FC<HomePageProps> = ({
               Know an MS resource that belongs here?
             </h2>
             <p className="mx-auto mt-4 text-balance text-sm leading-relaxed text-stone-300 sm:text-base">
-              Clinics, rehabilitation centers and support groups are added by the community. Submit one and we will
-              review it, or tell us about a listing that needs fixing.
+              Online submissions are temporarily unavailable while we build a secure submission workflow. You can still
+              visit these pages to email us about adding a resource or reporting a listing that needs updating.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
               <button

@@ -1,5 +1,13 @@
 import React, { useEffect } from 'react';
-import { DEFAULT_DESCRIPTION, RouteMeta, SITE_ALTERNATE_NAME, SITE_EMAIL, SITE_NAME } from '../seo';
+import {
+  DEFAULT_DESCRIPTION,
+  PRODUCTION_ORIGIN,
+  RouteMeta,
+  SITE_ALTERNATE_NAME,
+  SITE_EMAIL,
+  SITE_NAME,
+  isPreviewHostname,
+} from '../seo';
 
 const upsertMeta = (selector: string, attr: 'name' | 'property', key: string, content: string) => {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -45,10 +53,16 @@ interface SeoProps {
  */
 const Seo: React.FC<SeoProps> = ({ route }) => {
   useEffect(() => {
-    const origin = window.location.origin;
+    const origin = PRODUCTION_ORIGIN;
     const canonical = origin + (route.path === '/' ? '/' : route.path);
     const description = route.description || DEFAULT_DESCRIPTION;
     const image = `${origin}/og-image.svg`;
+    const deploymentMarker = document.head
+      .querySelector<HTMLMetaElement>('meta[name="connect-ms-deployment-noindex"]')
+      ?.getAttribute('content');
+    const deploymentNoindex =
+      isPreviewHostname(window.location.hostname) || deploymentMarker === 'true';
+    const shouldNoindex = Boolean(route.noindex) || deploymentNoindex;
 
     document.title = route.title;
 
@@ -57,7 +71,7 @@ const Seo: React.FC<SeoProps> = ({ route }) => {
       'meta[name="robots"]',
       'name',
       'robots',
-      route.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1',
+      shouldNoindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1',
     );
     upsertLink('canonical', canonical);
 
@@ -85,7 +99,7 @@ const Seo: React.FC<SeoProps> = ({ route }) => {
           publisher: { '@id': `${origin}/#organization` },
         },
         {
-          '@type': 'NGO',
+          '@type': 'Organization',
           '@id': `${origin}/#organization`,
           name: SITE_NAME,
           alternateName: SITE_ALTERNATE_NAME,
@@ -94,7 +108,7 @@ const Seo: React.FC<SeoProps> = ({ route }) => {
           email: SITE_EMAIL,
           areaServed: 'US',
           description:
-            'A volunteer-driven, non-profit platform connecting the multiple sclerosis community with specialized care and support.',
+            'A free, student-led community initiative connecting people living with MS, their families and caregivers with helpful resources.',
         },
         {
           '@type': 'WebPage',
