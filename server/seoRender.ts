@@ -109,14 +109,14 @@ export interface SitemapOptions {
 
 export const renderSitemapXml = (options: SitemapOptions = {}): string => {
   const origin = (options.origin || resolveCanonicalOrigin()).replace(/\/+$/, '');
-  const lastmod = options.lastmod || new Date().toISOString().slice(0, 10);
+  const lastmod = options.lastmod?.trim();
 
   const urls = ROUTES.filter((route) => !route.noindex)
     .map((route) =>
       [
         '  <url>',
         `    <loc>${origin}${route.path}</loc>`,
-        `    <lastmod>${lastmod}</lastmod>`,
+        ...(lastmod ? [`    <lastmod>${lastmod}</lastmod>`] : []),
         `    <changefreq>${route.key === 'HOME' ? 'daily' : 'weekly'}</changefreq>`,
         `    <priority>${(route.priority ?? 0.5).toFixed(1)}</priority>`,
         '  </url>',

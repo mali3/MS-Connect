@@ -99,7 +99,7 @@ const Seo: React.FC<SeoProps> = ({ route }) => {
           publisher: { '@id': `${origin}/#organization` },
         },
         {
-          '@type': 'NGO',
+          '@type': 'Organization',
           '@id': `${origin}/#organization`,
           name: SITE_NAME,
           alternateName: SITE_ALTERNATE_NAME,
@@ -108,7 +108,7 @@ const Seo: React.FC<SeoProps> = ({ route }) => {
           email: SITE_EMAIL,
           areaServed: 'US',
           description:
-            'A volunteer-driven, non-profit platform connecting the multiple sclerosis community with specialized care and support.',
+            'A free, student-led community initiative connecting people living with MS, their families and caregivers with helpful resources.',
         },
         {
           '@type': 'WebPage',

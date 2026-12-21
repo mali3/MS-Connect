@@ -167,12 +167,12 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`${SITE_NAME} server running on http://0.0.0.0:${PORT}`);
-    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    if (process.env.ENABLE_PUBLIC_SUBMISSIONS !== 'true') {
+      console.warn('  ! Public submissions are disabled (ENABLE_PUBLIC_SUBMISSIONS is not "true").');
+    } else if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
       console.warn('  ! SMTP_USER/SMTP_PASS are not set — email submissions will return HTTP 503.');
     }
-    if (!process.env.ADMIN_PASSWORD) {
-      console.warn('  ! ADMIN_PASSWORD is not set — the staff portal is disabled.');
-    }
+    console.warn('  ! The staff portal is currently disabled pending full authentication.');
   });
 }
 

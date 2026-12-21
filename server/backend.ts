@@ -133,9 +133,27 @@ export interface HandlerResult<T = Record<string, unknown>> {
 
 export const getHealthStatus = (): { status: 'ok' } => ({ status: 'ok' });
 
+export const isPublicSubmissionsEnabled = (): boolean =>
+  process.env.ENABLE_PUBLIC_SUBMISSIONS === 'true';
+
+export const isAiFeaturesEnabled = (): boolean =>
+  process.env.ENABLE_AI_FEATURES === 'true';
+
 export const handleSendEmail = async (
   payload: Record<string, unknown>,
 ): Promise<HandlerResult<{ success: boolean; delivered: boolean; message?: string; error?: string }>> => {
+  // Fail closed while public online submissions are disabled, even if SMTP credentials exist.
+  if (!isPublicSubmissionsEnabled()) {
+    return {
+      status: 503,
+      body: {
+        success: false,
+        delivered: false,
+        error: 'Online submissions are temporarily unavailable.',
+      },
+    };
+  }
+
   const subject =
     sanitizeHeader(payload.subject, MAX_SUBJECT_LENGTH) || `${SITE_NAME} form submission`;
   const replyToRaw = sanitizeHeader(payload.replyTo ?? payload.senderEmail, 254);
@@ -200,34 +218,22 @@ export const handleSendEmail = async (
 };
 
 export const handleAdminLogin = (
-  payload: Record<string, unknown>,
+  _payload: Record<string, unknown>,
 ): HandlerResult<{ success: boolean; error?: string }> => {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) {
-    console.warn('[admin] ADMIN_PASSWORD is not set — the staff portal is disabled.');
-    return {
-      status: 503,
-      body: { success: false, error: 'The staff portal is not configured on this server.' },
-    };
-  }
-
-  const supplied = typeof payload.password === 'string' ? payload.password : '';
-  if (!supplied || !safeEqual(supplied, expected)) {
-    return {
-      status: 401,
-      body: { success: false, error: 'Invalid password.' },
-    };
-  }
-
+  // Fail closed unconditionally until full staff authentication and authorization are implemented.
   return {
-    status: 200,
-    body: { success: true },
+    status: 503,
+    body: {
+      success: false,
+      error: 'The staff portal is not yet available.',
+    },
   };
 };
 
 const getGeminiModel = (): string => process.env.GEMINI_MODEL?.trim() || 'gemini-3-flash-preview';
 
 const getGeminiClient = async () => {
+  if (!isAiFeaturesEnabled()) return null;
   const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
   if (!apiKey) return null;
   const { GoogleGenAI } = await import('@google/genai');

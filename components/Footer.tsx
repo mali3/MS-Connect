@@ -25,8 +25,8 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <span className="text-lg font-extrabold tracking-tight text-white">{SITE_NAME}</span>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-stone-300">
-              A volunteer-driven platform connecting the multiple sclerosis community with high-quality specialized
-              care, rehabilitation, support groups and research.
+              A free, student-led community initiative connecting people living with MS, their families and caregivers
+              with helpful resources.
             </p>
             <a
               href={`mailto:${SITE_EMAIL}`}
@@ -86,7 +86,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             professional about your diagnosis and treatment.
           </p>
           <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500">
-            &copy; {new Date().getFullYear()} {SITE_NAME}. Non-profit community resource.
+            &copy; {new Date().getFullYear()} {SITE_NAME}. Free, student-led community initiative.
           </p>
         </div>
       </div>
