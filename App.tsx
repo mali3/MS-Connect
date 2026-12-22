@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StorageService } from './services/storage';
 import { CSVService } from './services/csvService';
+import AboutPage from './components/AboutPage';
 import HomePage from './components/HomePage';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -21,7 +22,7 @@ import {
   TRIALS_CSV_DATA,
   TRIALS_LIVE_CSV_URL,
 } from './constants';
-import { SITE_EMAIL, SITE_NAME } from './seo';
+import { SITE_EMAIL } from './seo';
 import { useRouter } from './hooks/useRouter';
 
 /** Background refresh cadence for the published Google Sheets. */
@@ -271,36 +272,7 @@ const App: React.FC = () => {
     </div>
   );
 
-  const renderAbout = () => (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="mb-8 text-center text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
-        About {SITE_NAME}
-      </h1>
-      <article className="space-y-5 rounded-2xl border border-brand-200/80 bg-white/90 p-6 text-base leading-relaxed text-stone-800 shadow-xl sm:p-10 sm:text-lg">
-        <p>
-          When I was in first grade, my mom was diagnosed with multiple sclerosis (MS). Her diagnosis had a profound
-          impact on my family. Suddenly, the dynamic within our family changed. My mom, who had always been the person
-          caring for me, was now someone my dad and I had to help care for. No one in my family had heard of MS before
-          and had no history of the disease. We quickly realized how difficult it could be to find clear, accessible
-          information and resources. It took months of doctor&rsquo;s appointments and countless hours of research to
-          begin understanding what MS meant for my mom and our family.
-        </p>
-        <p>
-          As her disease progressed, I became increasingly aware of another challenge: finding the right resources.
-          While there are many organizations dedicated to supporting people with MS, information about specialists,
-          support groups, rehabilitation centers, treatment options, and clinical trials is often spread across
-          different websites and platforms. Finding what you need can take time, especially when you are already
-          navigating the challenges of living with a chronic illness.
-        </p>
-        <p>
-          I created this website to make that process easier. My hope is to provide people living with MS, along with
-          their families, caregivers, and friends, with an accessible place to find useful information and resources in
-          one place. Whether you have recently received a diagnosis or have been living with MS for years, I hope this
-          website helps make it easier to find the support and resources you need.
-        </p>
-      </article>
-    </div>
-  );
+  const renderAbout = () => <AboutPage onNavigateToResources={navigateToResources} />;
 
   const renderContact = () => (
     <div className="mx-auto max-w-xl px-4 py-12 sm:px-6 lg:px-8">
