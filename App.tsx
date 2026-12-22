@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StorageService } from './services/storage';
 import { CSVService } from './services/csvService';
 import HomePage from './components/HomePage';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import MobileNav from './components/MobileNav';
 import Seo from './components/Seo';
 import SubmissionForm from './components/SubmissionForm';
 import TrialsBoard from './components/TrialsBoard';
@@ -49,9 +50,51 @@ const App: React.FC = () => {
 
   // Page transition: re-key the main element so content fades in on each route.
   const [transitionKey, setTransitionKey] = useState(0);
+  const pendingSectionRef = useRef<string | null>(null);
+
   useEffect(() => {
     setTransitionKey((k) => k + 1);
   }, [page]);
+
+  const scrollToSection = useCallback((id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return false;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+    return true;
+  }, []);
+
+  const navigateToResources = useCallback(() => {
+    if (page === 'HOME') {
+      pendingSectionRef.current = null;
+      scrollToSection('resource-map');
+      return;
+    }
+    pendingSectionRef.current = 'resource-map';
+    navigate('HOME', { keepScroll: true });
+  }, [navigate, page, scrollToSection]);
+
+  useEffect(() => {
+    if (page !== 'HOME') return;
+    const sectionId = pendingSectionRef.current;
+    if (!sectionId) return;
+
+    let rafInner = 0;
+    const rafOuter = requestAnimationFrame(() => {
+      rafInner = requestAnimationFrame(() => {
+        if (scrollToSection(sectionId)) {
+          pendingSectionRef.current = null;
+        }
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(rafOuter);
+      cancelAnimationFrame(rafInner);
+    };
+  }, [page, transitionKey, scrollToSection]);
 
   const syncLiveResources = useCallback(async (isInitial = false) => {
     setIsSyncing(true);
@@ -369,13 +412,19 @@ const App: React.FC = () => {
 
       <Header currentPage={page} onNavigate={navigate} />
 
-      <main id="main-content" className="flex-grow">
+      <main id="main-content" tabIndex={-1} className="flex-grow focus:outline-none">
         <div key={transitionKey} className="animate-fade-in">
           {renderContent()}
         </div>
       </main>
 
       <Footer onNavigate={navigate} />
+
+      <MobileNav
+        currentPage={page}
+        onNavigate={navigate}
+        onNavigateToResources={navigateToResources}
+      />
     </div>
   );
 };
