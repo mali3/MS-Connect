@@ -16,7 +16,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const linkClass = 'text-sm font-semibold text-stone-300 transition-colors hover:text-brand-400';
 
   return (
-    <footer className="mt-auto border-t border-stone-800 bg-stone-950 text-stone-400">
+    <footer className="mt-auto border-t border-stone-800 bg-stone-950 pb-[calc(var(--mobile-nav-height)+env(safe-area-inset-bottom))] text-stone-400 md:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">

@@ -8,6 +8,7 @@
   :root {
     --brand-600: #ea580c;
     --brand-700: #c2410c;
+    --mobile-nav-height: 4.5rem;
   }
 
   html {
@@ -15,6 +16,12 @@
     /* Keep anchor targets clear of the sticky header. */
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
+  }
+
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 1rem);
+    }
   }
 
   body {
