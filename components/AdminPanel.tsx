@@ -147,19 +147,19 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ onSignOut }) => {
   const pendingCount = resources.filter((r) => r.status === SubmissionStatus.PENDING).length;
 
   return (
-    <div className="min-h-screen bg-[#fff4eb] pb-12">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 bg-stone-950 px-4 py-4 text-white shadow-md sm:px-6">
+    <div className="min-h-screen bg-ivory pb-12">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-800 bg-brand-900 px-4 py-4 text-white shadow-sm sm:px-6">
         <h1 className="text-lg font-bold tracking-tight sm:text-xl">{SITE_NAME} admin dashboard</h1>
         <div className="flex items-center gap-4">
           {pendingCount > 0 && (
-            <span className="rounded-full bg-yellow-500/20 px-3 py-1 text-xs font-bold text-yellow-300">
+            <span className="rounded-full bg-yellow-500/20 px-3 py-1 text-xs font-bold text-yellow-200">
               {pendingCount} pending
             </span>
           )}
           <button
             type="button"
             onClick={onSignOut}
-            className="rounded-lg border border-stone-700 px-4 py-2 text-xs font-bold uppercase tracking-widest text-stone-300 transition hover:border-brand-500 hover:text-white"
+            className="min-h-[40px] rounded-lg border border-brand-400/60 px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#E2EFEC] transition hover:border-accent-300 hover:text-white"
           >
             Sign out
           </button>

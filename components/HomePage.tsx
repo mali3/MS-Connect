@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import MapBoard from './MapBoard';
+import { ALL_RESOURCES_ICON_PATH, ResourceCategoryIcon } from './ResourceCategoryIcon';
 import { Resource, ResourceFilter, ResourceType } from '../types';
 import { PageKey } from '../seo';
 import { useScrollReveal } from '../hooks/useScrollReveal';
@@ -32,25 +33,25 @@ const TABS: TabDef[] = [
     id: 'ALL',
     label: 'All Resources',
     shortLabel: 'All',
-    icon: icon('M4 6h16M4 12h16M4 18h16'),
+    icon: icon(ALL_RESOURCES_ICON_PATH),
   },
   {
     id: ResourceType.SPECIALIST,
     label: 'MS Specialists',
     shortLabel: 'Specialists',
-    icon: icon('M16 7a4 4 0 11-8 0 4 4 0 018 0zM5 21a7 7 0 0114 0'),
+    icon: <ResourceCategoryIcon type={ResourceType.SPECIALIST} />,
   },
   {
     id: ResourceType.REHAB,
     label: 'Rehab Centers',
     shortLabel: 'Rehab',
-    icon: icon('M20.8 5.6a5.4 5.4 0 00-7.6 0L12 6.8l-1.2-1.2a5.4 5.4 0 10-7.6 7.6L12 21.8l8.8-8.6a5.4 5.4 0 000-7.6z'),
+    icon: <ResourceCategoryIcon type={ResourceType.REHAB} />,
   },
   {
     id: ResourceType.SUPPORT,
     label: 'Support Groups',
     shortLabel: 'Support',
-    icon: icon('M17 20h5v-2a3 3 0 00-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 015.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 019.2 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'),
+    icon: <ResourceCategoryIcon type={ResourceType.SUPPORT} />,
   },
 ];
 
@@ -61,9 +62,8 @@ const STEPS = [
     body: 'Find MS specialists, rehabilitation centers and support groups near you.',
     cta: 'Explore the map',
     action: 'map' as const,
-    tint: 'bg-brand-500',
     icon: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -79,9 +79,8 @@ const STEPS = [
     body: 'Learn about treatment options to discuss with your healthcare team.',
     cta: 'View treatments',
     action: 'TREATMENTS' as const,
-    tint: 'bg-brand-600',
     icon: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -96,7 +95,6 @@ const STEPS = [
     body: 'Explore MS research studies and review their eligibility information.',
     cta: 'Browse clinical trials',
     action: 'TRIALS' as const,
-    tint: 'bg-brand-700',
     icon: icon(
       'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
       'h-5 w-5',
@@ -131,116 +129,128 @@ const HomePage: React.FC<HomePageProps> = ({
   return (
     <div ref={revealRef}>
       {/* ---------------------------------------------------------------- Hero */}
-      <section className="relative overflow-hidden border-b border-brand-200/70 bg-gradient-to-b from-[#fff9f4] via-[#fff4eb] to-[#fff4eb]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-300/40 blur-3xl animate-blob-drift sm:h-96 sm:w-96" />
-          <div
-            className="absolute -bottom-32 -left-24 h-64 w-64 rounded-full bg-brand-400/25 blur-3xl animate-blob-drift sm:h-80 sm:w-80"
-            style={{ animationDelay: '3s' }}
-          />
-        </div>
+      <section className="border-b border-brand-200 bg-mist">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Messaging column */}
+            <div className="min-w-0 text-center lg:col-span-7 lg:text-left">
+              <p className="text-xs font-semibold tracking-wide text-brand-600 sm:text-sm">
+                A free, student-led community initiative
+              </p>
 
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="animate-fade-down inline-flex max-w-full items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3.5 py-1.5 text-center text-[11px] font-black uppercase tracking-wider text-brand-800 backdrop-blur-sm sm:tracking-widest">
-              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-600" />
-              </span>
-              <span>A free, student-led community initiative</span>
-            </p>
+              <h1 className="mt-3 text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-brand-800 sm:text-5xl lg:text-[3.35rem]">
+                Helping families navigate MS,{' '}
+                <span className="text-accent-600">together.</span>
+              </h1>
 
-            <h1
-              className="animate-fade-up mt-5 text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-stone-900 sm:mt-6 sm:text-5xl lg:text-[3.5rem]"
-              style={{ animationDelay: '80ms' }}
-            >
-              Built by an MS family,{' '}
-              <span className="text-brand-700">for families affected by MS.</span>
-            </h1>
+              <p className="mx-auto mt-4 max-w-2xl text-balance text-base leading-relaxed text-charcoal sm:mt-5 sm:text-lg lg:mx-0">
+                Navigate your MS journey with greater confidence. Discover specialists, rehabilitation centers, support
+                groups, treatment information and clinical trials — all in one place.
+              </p>
 
-            <p
-              className="animate-fade-up mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-stone-700 sm:mt-6 sm:text-lg"
-              style={{ animationDelay: '160ms' }}
-            >
-              Navigate your MS journey with greater confidence. Discover specialists, rehabilitation centers, support
-              groups, treatment information and clinical trials — all in one place.
-            </p>
+              <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:mt-7 sm:flex-row sm:items-center lg:justify-start">
+                <button
+                  type="button"
+                  onClick={() => scrollToId('resource-map')}
+                  className="group inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors duration-200 hover:bg-brand-700 active:bg-brand-800"
+                >
+                  Find MS Resources
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToId('getting-started')}
+                  className="group inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2 border-brand-600 bg-white px-6 py-3 text-sm font-bold text-brand-800 transition-colors duration-200 hover:bg-brand-50 active:bg-brand-100"
+                >
+                  Getting Started
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                  </svg>
+                </button>
+              </div>
 
-            <div
-              className="animate-fade-up mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:items-center"
-              style={{ animationDelay: '240ms' }}
-            >
-              <button
-                type="button"
-                onClick={() => scrollToId('resource-map')}
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-stone-900 px-7 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-glow active:translate-y-0 sm:py-4"
+              <dl className="mx-auto mt-7 grid max-w-xl grid-cols-3 gap-2.5 sm:mt-8 sm:gap-4 lg:mx-0">
+                {stats.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl border border-brand-200 bg-white px-2 py-3 shadow-xs sm:px-4 sm:py-3.5"
+                  >
+                    <dd className="text-2xl font-extrabold tabular-nums text-accent-600 sm:text-3xl">
+                      {isLoading ? (
+                        <span className="inline-block h-7 w-10 animate-pulse rounded bg-brand-100" />
+                      ) : (
+                        stat.value
+                      )}
+                    </dd>
+                    <dt className="mt-1 text-[11px] font-semibold leading-snug text-muted sm:text-xs">
+                      {stat.label === 'Rehab centers' ? (
+                        <>
+                          <span className="sm:hidden">Rehab centers</span>
+                          <span className="hidden sm:inline">Rehabilitation centers</span>
+                        </>
+                      ) : (
+                        stat.label
+                      )}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
+
+              <nav
+                aria-label="Additional MS resources"
+                className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-charcoal sm:text-sm lg:justify-start"
               >
-                Find MS Resources
-                <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToId('getting-started')}
-                className="group inline-flex items-center justify-center gap-2 rounded-full border-2 border-brand-300 bg-white/85 px-7 py-3.5 text-sm font-bold text-brand-900 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:bg-white active:translate-y-0 sm:py-4"
-              >
-                Getting Started
-                <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                </svg>
-              </button>
+                <span className="text-muted">Also explore:</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('TREATMENTS')}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-brand-600 underline decoration-brand-300 underline-offset-4 transition-colors hover:text-brand-800 hover:decoration-brand-600 sm:min-h-0"
+                >
+                  {icon('M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01')}
+                  <span>Treatment Information</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('TRIALS')}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-brand-600 underline decoration-brand-300 underline-offset-4 transition-colors hover:text-brand-800 hover:decoration-brand-600 sm:min-h-0"
+                >
+                  {icon('M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z')}
+                  <span>Clinical Trials</span>
+                </button>
+              </nav>
             </div>
 
-            <dl
-              className="animate-fade-up mx-auto mt-9 grid max-w-xl grid-cols-3 gap-2.5 sm:mt-10 sm:gap-5"
-              style={{ animationDelay: '320ms' }}
-            >
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-brand-200/70 bg-white/80 px-2 py-3.5 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-1 sm:px-4 sm:py-4"
-                >
-                  <dd className="text-2xl font-extrabold tabular-nums text-brand-700 sm:text-3xl">
-                    {isLoading ? <span className="inline-block h-7 w-10 animate-pulse rounded bg-brand-100" /> : stat.value}
-                  </dd>
-                  <dt className="mt-1 text-[11px] font-bold uppercase tracking-wide text-stone-600 sm:text-xs sm:tracking-wider">
-                    {stat.label === 'Rehab centers' ? (
-                      <>
-                        <span className="sm:hidden">Rehab centers</span>
-                        <span className="hidden sm:inline">Rehabilitation centers</span>
-                      </>
-                    ) : (
-                      stat.label
-                    )}
-                  </dt>
-                </div>
-              ))}
-            </dl>
-
-            <nav
-              aria-label="Additional MS resources"
-              className="animate-fade-up mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-stone-700 sm:text-sm"
-              style={{ animationDelay: '360ms' }}
-            >
-              <span className="text-stone-600">Also explore:</span>
-              <button
-                type="button"
-                onClick={() => onNavigate('TREATMENTS')}
-                className="inline-flex items-center gap-1.5 text-brand-800 underline decoration-brand-300 underline-offset-4 transition-colors hover:text-brand-950 hover:decoration-brand-600"
-              >
-                {icon('M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01')}
-                <span>Treatment Information</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('TRIALS')}
-                className="inline-flex items-center gap-1.5 text-brand-800 underline decoration-brand-300 underline-offset-4 transition-colors hover:text-brand-950 hover:decoration-brand-600"
-              >
-                {icon('M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z')}
-                <span>Clinical Trials</span>
-              </button>
-            </nav>
+            {/* Editorial photograph column */}
+            <div className="mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+              <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
+                <img
+                  src="/images/hero-family-support.webp"
+                  alt="Two adult women from different generations smiling warmly while exploring information together on a laptop at a sunlit home table"
+                  width={1200}
+                  height={900}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -249,14 +259,14 @@ const HomePage: React.FC<HomePageProps> = ({
       <section
         id="getting-started"
         aria-labelledby="getting-started-heading"
-        className="border-b border-brand-200/70 bg-white/50"
+        className="border-b border-brand-200/80 bg-ivory"
       >
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-          <div className="reveal mx-auto mb-6 max-w-2xl text-center sm:mb-7">
-            <h2 id="getting-started-heading" className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <div className="reveal mx-auto mb-7 max-w-2xl text-center">
+            <h2 id="getting-started-heading" className="text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl">
               Getting Started
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-stone-600 sm:text-base">
+            <p className="mt-1.5 text-sm leading-relaxed text-muted sm:text-base">
               What would you like to explore today?
             </p>
           </div>
@@ -265,24 +275,24 @@ const HomePage: React.FC<HomePageProps> = ({
             {STEPS.map((step, index) => (
               <li
                 key={step.id}
-                className="reveal group flex h-full flex-col rounded-2xl border border-brand-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
+                className="reveal group flex h-full flex-col rounded-2xl border border-brand-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-sm sm:p-6"
                 style={{ transitionDelay: `${index * 60}ms` }}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3.5">
                   <span
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white transition-transform duration-300 group-hover:scale-105 ${step.tint}`}
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-600 transition-colors duration-200 group-hover:bg-brand-600 group-hover:text-white"
                     aria-hidden="true"
                   >
                     {step.icon}
                   </span>
-                  <h3 className="text-base font-bold leading-snug text-stone-900 sm:text-lg">{step.title}</h3>
+                  <h3 className="text-base font-bold leading-snug text-brand-800 sm:text-lg">{step.title}</h3>
                 </div>
-                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-stone-600">{step.body}</p>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-charcoal">{step.body}</p>
                 <button
                   type="button"
                   aria-label={`${step.cta}: ${step.title}`}
                   onClick={() => (step.action === 'map' ? scrollToId('resource-map') : onNavigate(step.action))}
-                  className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200/90 bg-brand-50/80 px-4 py-2.5 text-sm font-bold text-brand-800 transition-colors hover:border-brand-500 hover:bg-brand-600 hover:text-white sm:w-auto sm:self-start"
+                  className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-mist px-4 py-2.5 text-sm font-bold text-brand-800 transition-colors hover:border-brand-600 hover:bg-brand-600 hover:text-white sm:w-auto sm:self-start"
                 >
                   <span>{step.cta}</span>
                   <svg
@@ -290,7 +300,7 @@ const HomePage: React.FC<HomePageProps> = ({
                     className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.5"
+                    strokeWidth="2.4"
                     aria-hidden="true"
                   >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -306,16 +316,16 @@ const HomePage: React.FC<HomePageProps> = ({
       <section id="resource-map" aria-labelledby="resource-map-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="reveal mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 id="resource-map-heading" className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+            <h2 id="resource-map-heading" className="text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl">
               Resource map
             </h2>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-stone-600">
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
               Filter by category, then narrow by zip code and radius to see what is available near you.
             </p>
           </div>
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-stone-400" aria-live="polite">
+          <p className="flex items-center gap-2 text-xs font-semibold text-muted" aria-live="polite">
             <span
-              className={`h-1.5 w-1.5 rounded-full ${isSyncing ? 'animate-pulse bg-brand-500' : 'bg-emerald-500'}`}
+              className={`h-2 w-2 rounded-full ${isSyncing ? 'animate-pulse bg-accent-600' : 'bg-brand-600'}`}
               aria-hidden="true"
             />
             {isSyncing
@@ -342,10 +352,10 @@ const HomePage: React.FC<HomePageProps> = ({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => onTabChange(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-3 text-sm font-bold shadow-sm transition-all duration-200 active:scale-95 ${
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-bold transition-colors duration-200 ${
                     selected
-                      ? 'bg-brand-600 text-white ring-4 ring-brand-200/60'
-                      : 'border border-brand-200/80 bg-white/90 text-stone-700 hover:-translate-y-0.5 hover:bg-brand-50'
+                      ? 'bg-brand-600 text-white shadow-sm'
+                      : 'border border-brand-200 bg-white text-charcoal hover:border-brand-300 hover:bg-mist'
                   }`}
                 >
                   {tab.icon}
@@ -362,33 +372,79 @@ const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* ----------------------------------------------------------------- CTA */}
-      <section aria-labelledby="cta-heading" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <div className="reveal relative overflow-hidden rounded-3xl bg-stone-950 px-6 py-12 text-center shadow-2xl sm:px-12 sm:py-16">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand-600/30 blur-3xl" />
-            <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-brand-500/20 blur-3xl" />
+      {/* ----------------------------------------------- Founder introduction */}
+      <section aria-labelledby="founder-intro-heading" className="border-y border-brand-200/80 bg-mist">
+        <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <div className="reveal flex flex-col items-center gap-6 rounded-2xl border border-brand-200 bg-white p-6 text-center shadow-xs sm:flex-row sm:items-center sm:gap-8 sm:p-8 sm:text-left">
+            <div className="aspect-[4/5] w-32 shrink-0 overflow-hidden rounded-2xl border border-brand-200 bg-mist sm:w-36">
+              <img
+                src="/images/zyva-founder.webp"
+                alt="Zyva, founder of Connect MS"
+                width={360}
+                height={450}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h2
+                id="founder-intro-heading"
+                className="text-balance text-xl font-extrabold tracking-tight text-brand-800 sm:text-2xl"
+              >
+                Meet Zyva, the founder of Connect MS
+              </h2>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-charcoal sm:text-base">
+                Inspired by the resilience and experiences of people living with multiple sclerosis,
+                Zyva founded and developed Connect MS to make finding information, resources, and
+                support a little easier for individuals and families navigating MS.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('ABOUT')}
+                className="group mt-5 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-brand-600 bg-white px-5 py-2.5 text-sm font-bold text-brand-800 transition-colors hover:bg-brand-600 hover:text-white"
+              >
+                <span>Read my story</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <div className="relative mx-auto max-w-2xl">
+        </div>
+      </section>
+
+      {/* ----------------------------------------------------------------- CTA */}
+      <section aria-labelledby="cta-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="reveal rounded-2xl border border-brand-800 bg-brand-900 px-6 py-10 text-center shadow-sm sm:px-12 sm:py-14">
+          <div className="mx-auto max-w-2xl">
             <h2 id="cta-heading" className="text-balance text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               Know an MS resource that belongs here?
             </h2>
-            <p className="mx-auto mt-4 text-balance text-sm leading-relaxed text-stone-300 sm:text-base">
+            <p className="mx-auto mt-4 text-balance text-sm leading-relaxed text-[#E2EFEC] sm:text-base">
               Online submissions are temporarily unavailable while we build a secure submission workflow. You can still
               visit these pages to email us about adding a resource or reporting a listing that needs updating.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
               <button
                 type="button"
                 onClick={() => onNavigate('JOIN')}
-                className="rounded-full bg-brand-600 px-7 py-4 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-500 active:translate-y-0"
+                className="min-h-[48px] rounded-xl bg-accent-600 px-7 py-3 text-sm font-bold text-white shadow-sm transition-colors duration-200 hover:bg-accent-700"
               >
                 Register a resource
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('CONTACT')}
-                className="rounded-full border-2 border-stone-700 px-7 py-4 text-sm font-bold text-stone-200 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:text-white active:translate-y-0"
+                className="min-h-[48px] rounded-xl border-2 border-brand-300 px-7 py-3 text-sm font-bold text-white transition-colors duration-200 hover:bg-brand-800"
               >
                 Report an issue
               </button>
