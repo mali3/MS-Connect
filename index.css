@@ -6,8 +6,13 @@
 
 @layer base {
   :root {
-    --brand-600: #ea580c;
-    --brand-700: #c2410c;
+    --brand-600: #115e59;
+    --brand-700: #0e524e;
+    --brand-800: #134e4a;
+    --ms-orange: #c2410c;
+    --surface-ivory: #faf8f3;
+    --surface-mist: #eff7f5;
+    --ink-charcoal: #243330;
     --mobile-nav-height: 4.5rem;
   }
 
@@ -25,13 +30,13 @@
   }
 
   body {
-    @apply bg-[#fff4eb] text-stone-900 antialiased;
+    @apply bg-[#faf8f3] text-[#243330] antialiased;
     text-rendering: optimizeLegibility;
   }
 
   /* A single, consistent focus ring for every interactive element. */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-[#fff4eb] rounded-[6px];
+    @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-[#faf8f3] rounded-[6px];
   }
 
   ::-webkit-scrollbar {
@@ -39,14 +44,14 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #fdf1e7;
+    background: #eff7f5;
   }
   ::-webkit-scrollbar-thumb {
-    background: #fdba74;
+    background: #a3cec6;
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #f97316;
+    background: #115e59;
   }
 }
 
@@ -56,7 +61,7 @@
     @apply sr-only;
   }
   .skip-link:focus {
-    @apply not-sr-only fixed left-4 top-4 z-[3000] bg-stone-900 px-4 py-2 text-sm font-bold text-white shadow-lg rounded-lg;
+    @apply not-sr-only fixed left-4 top-4 z-[3000] bg-brand-800 px-4 py-2 text-sm font-bold text-white shadow-lg rounded-lg;
   }
 
   /* Elements revealed on scroll start hidden and are released by useScrollReveal. */
@@ -88,17 +93,19 @@
   }
 }
 
-/* Leaflet sits below the sticky header and above the page background. */
+/* Isolate Leaflet's stacking context so native pane z-indexes remain intact
+   (radius overlay < search center < markers < popups) while staying below the sticky header. */
 .leaflet-container {
   width: 100%;
   height: 100%;
   z-index: 0;
+  isolation: isolate;
   font: inherit;
 }
-.leaflet-pane,
-.leaflet-top,
-.leaflet-bottom {
-  z-index: 400;
+.leaflet-search-radius-pane,
+.leaflet-search-radius-pane svg,
+.leaflet-search-radius-pane path {
+  pointer-events: none !important;
 }
 .leaflet-popup-content-wrapper {
   border-radius: 0.875rem;
@@ -106,6 +113,107 @@
 }
 .leaflet-popup-content {
   margin: 0.75rem;
+}
+
+/* Resource popup close control: high-contrast 44px touch target scoped to resource popups. */
+.leaflet-container .custom-ms-popup .leaflet-popup-content {
+  margin: 0.875rem;
+}
+/* Keep mobile popups clear of zoom controls and OpenStreetMap attribution while
+   leaving the pinned 44px close button visible outside the scroll container. */
+@media (max-width: 639px) {
+  .leaflet-container .custom-ms-popup .leaflet-popup-content {
+    max-height: 252px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 0.125rem;
+  }
+}
+.leaflet-container .custom-ms-popup a.leaflet-popup-close-button {
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 700;
+  color: #134e4a;
+  background-color: transparent;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.leaflet-container .custom-ms-popup a.leaflet-popup-close-button:hover {
+  color: #0e524e;
+  background-color: #eff7f5;
+}
+.leaflet-container .custom-ms-popup a.leaflet-popup-close-button:focus-visible {
+  color: #0e524e;
+  background-color: #eff7f5;
+  outline: 2px solid #115e59;
+  outline-offset: -2px;
+  box-shadow: none !important;
+}
+
+/* Narrowly scoped View details CTA override so Leaflet's `.leaflet-container a`
+   color never overrides white text on the deep-teal button. */
+.leaflet-container .custom-ms-popup a.ms-popup-cta,
+.leaflet-container .custom-ms-popup a.ms-popup-cta:visited {
+  background-color: #115e59;
+  color: #ffffff;
+  min-height: 44px;
+  text-decoration: none;
+}
+.leaflet-container .custom-ms-popup a.ms-popup-cta:hover {
+  background-color: #0e524e;
+  color: #ffffff;
+}
+.leaflet-container .custom-ms-popup a.ms-popup-cta:focus-visible {
+  background-color: #0e524e;
+  color: #ffffff;
+  outline: 2px solid #115e59;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+/* Accessible category-specific SVG markers */
+.ms-category-marker-wrapper {
+  background: transparent;
+  border: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.ms-category-marker-wrapper:focus-visible {
+  outline: none;
+  box-shadow: none !important;
+}
+.ms-category-marker-wrapper:focus-visible .ms-category-marker {
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 6px #115e59;
+}
+.ms-category-marker {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border-width: 2.5px;
+  border-style: solid;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(19, 78, 74, 0.24);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.ms-category-marker-wrapper:hover .ms-category-marker {
+  transform: scale(1.08);
+}
+.ms-category-marker--selected {
+  border-width: 3px;
 }
 
 /* Honour the OS-level "reduce motion" setting for every animation we add. */

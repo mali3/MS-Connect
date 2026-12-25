@@ -52,11 +52,11 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
   const hasActiveFilters = Object.values(filters).some(Boolean);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-brand-200/80 bg-white/95 shadow-xl">
-      <div className="flex flex-col items-start justify-between gap-4 bg-stone-950 p-5 sm:p-6 md:flex-row md:items-center">
+    <div className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
+      <div className="flex flex-col items-start justify-between gap-4 bg-brand-900 p-5 sm:p-6 md:flex-row md:items-center">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">FDA-approved MS treatments</h2>
-          <p className="mt-1 text-sm text-brand-200/80">
+          <p className="mt-1 text-sm text-[#E2EFEC]">
             Disease-modifying therapies (DMTs) and symptomatic medications.
           </p>
         </div>
@@ -64,22 +64,22 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
           type="button"
           onClick={() => setFilters({ ...EMPTY_FILTERS })}
           disabled={!hasActiveFilters}
-          className="w-full rounded-lg border border-stone-700 bg-stone-800 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-stone-300 transition hover:bg-brand-600 hover:text-white disabled:opacity-40 disabled:hover:bg-stone-800 disabled:hover:text-stone-300 md:w-auto"
+          className="min-h-[44px] w-full rounded-xl border border-brand-400/60 bg-brand-800 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-brand-600 disabled:opacity-45 disabled:hover:bg-brand-800 md:w-auto"
         >
           Reset filters
         </button>
       </div>
 
       {/* ------------------------------------------------- mobile filter panel */}
-      <div className="grid grid-cols-1 gap-3 border-b border-brand-100 bg-brand-50/40 p-4 sm:grid-cols-2 md:hidden">
+      <div className="grid grid-cols-1 gap-3 border-b border-brand-200/80 bg-mist p-4 sm:grid-cols-2 md:hidden">
         <div>
-          <label htmlFor="tx-m-name" className="mb-1 block text-[10px] font-black uppercase tracking-widest text-stone-500">
+          <label htmlFor="tx-m-name" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">
             Search name
           </label>
           <input id="tx-m-name" type="search" className={filterInputClass} value={filters.name} onChange={(e) => handleFilterChange('name', e.target.value)} />
         </div>
         <div>
-          <label htmlFor="tx-m-type" className="mb-1 block text-[10px] font-black uppercase tracking-widest text-stone-500">
+          <label htmlFor="tx-m-type" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">
             Type
           </label>
           <select id="tx-m-type" className={filterInputClass} value={filters.type} onChange={(e) => handleFilterChange('type', e.target.value)}>
@@ -96,7 +96,7 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
       {/* ------------------------------------------------------ mobile results */}
       <ul className="divide-y divide-brand-100 md:hidden">
         {filteredTreatments.length === 0 ? (
-          <li className="p-10 text-center text-sm font-medium italic text-stone-400">
+          <li className="p-10 text-center text-sm font-medium italic text-muted">
             No treatments match your current filters.
           </li>
         ) : (
@@ -145,9 +145,9 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
             <col className="w-[48%]" />
           </colgroup>
           <thead className="sticky top-0 z-20">
-            <tr className="border-b border-brand-200 bg-brand-50">
+            <tr className="border-b border-brand-200 bg-mist">
               {['Treatment name', 'Type', 'Frequency', 'Description & clinical notes'].map((h) => (
-                <th key={h} scope="col" className="px-5 py-4 text-[10px] font-black uppercase tracking-widest text-stone-500">
+                <th key={h} scope="col" className="px-5 py-4 text-[11px] font-bold uppercase tracking-wider text-brand-800">
                   {h}
                 </th>
               ))}
@@ -189,15 +189,15 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
           <tbody className="divide-y divide-brand-100">
             {filteredTreatments.length > 0 ? (
               visibleTreatments.map((t, idx) => (
-                <tr key={`${t.name}-${idx}`} className="transition-colors hover:bg-brand-50/50">
+                <tr key={`${t.name}-${idx}`} className="transition-colors hover:bg-mist/60">
                   <td className="px-5 py-5">
-                    <div className="mb-1 text-sm font-bold leading-tight text-stone-900">{t.name}</div>
+                    <div className="mb-1 text-sm font-bold leading-tight text-brand-800">{t.name}</div>
                     {t.url && (
                       <a
                         href={t.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-[10px] font-black uppercase text-brand-600 hover:text-brand-800"
+                        className="flex items-center gap-1 text-[11px] font-bold uppercase text-brand-600 hover:text-brand-800"
                       >
                         Learn more
                         <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -207,24 +207,24 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
                     )}
                   </td>
                   <td className="px-5 py-5">
-                    <span className={`inline-block whitespace-nowrap rounded border px-2 py-1 text-[9px] font-black uppercase ${getTypeColor(t.type)}`}>
+                    <span className={`inline-block whitespace-nowrap rounded border px-2 py-1 text-[10px] font-bold uppercase ${getTypeColor(t.type)}`}>
                       {t.type || 'N/A'}
                     </span>
                   </td>
                   <td className="px-5 py-5">
-                    <div className="text-[11px] font-bold uppercase tracking-tight text-stone-700">
+                    <div className="text-[11px] font-bold uppercase tracking-tight text-charcoal">
                       {t.frequency || 'Varies'}
                     </div>
                   </td>
                   <td className="px-5 py-5">
-                    <div className="text-xs font-medium leading-relaxed text-stone-700">{t.description}</div>
+                    <div className="text-xs font-medium leading-relaxed text-charcoal">{t.description}</div>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={4} className="bg-brand-50/20 px-6 py-24 text-center font-medium italic text-stone-400">
-                  <svg className="mx-auto mb-4 h-12 w-12 text-brand-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <td colSpan={4} className="bg-mist/30 px-6 py-24 text-center font-medium italic text-muted">
+                  <svg className="mx-auto mb-4 h-12 w-12 text-brand-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   No treatments match your current filters.
@@ -240,16 +240,16 @@ const TreatmentsBoard: React.FC<TreatmentsBoardProps> = ({ treatments }) => {
           <button
             type="button"
             onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-            className="rounded-full border-2 border-brand-300 px-6 py-2.5 text-xs font-bold uppercase tracking-widest text-brand-800 transition hover:bg-brand-50"
+            className="min-h-[44px] rounded-xl border-2 border-brand-600 px-6 py-2 text-xs font-bold uppercase tracking-wider text-brand-800 transition hover:bg-mist"
           >
             Show {Math.min(remaining, PAGE_SIZE)} more
           </button>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-200 bg-brand-50/50 p-4 text-[10px] font-bold uppercase tracking-widest text-stone-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-200 bg-mist p-4 text-[11px] font-bold uppercase tracking-wider text-muted">
         <span aria-live="polite">
-          Showing <span className="text-brand-700">{visibleTreatments.length}</span> of {filteredTreatments.length}{' '}
+          Showing <span className="tabular-nums text-accent-600">{visibleTreatments.length}</span> of {filteredTreatments.length}{' '}
           matching treatments ({treatments.length} total)
         </span>
         <span>Compiled from publicly available sources</span>

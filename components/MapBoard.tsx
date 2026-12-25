@@ -1,7 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import { Circle, CircleMarker, MapContainer, Marker, Pane, Popup, TileLayer, useMap } from 'react-leaflet';
 import { Resource, ResourceFilter, ResourceType } from '../types';
 import { COLORS, DEFAULT_ZOOM, MICHIGAN_CENTER } from '../constants';
+import {
+  CATEGORY_LEGEND_ITEMS,
+  CATEGORY_MARKER_SELECTED_SIZE,
+  CATEGORY_MARKER_SIZE,
+  ResourceCategoryIcon,
+  buildCategoryMarkerHtml,
+  getCategoryAccentColor,
+} from './ResourceCategoryIcon';
 import {
   ActiveLocation,
   DEFAULT_RADIUS_MILES,
@@ -112,11 +121,60 @@ const applyLocationOffset = (data: ResourceWithDistance[]): PositionedResource[]
   return result;
 };
 
+const categoryIconCache = new Map<string, L.DivIcon>();
+
+const getCategoryDivIcon = (type: ResourceType, selected: boolean): L.DivIcon => {
+  const key = `${type}:${selected ? 'selected' : 'default'}`;
+  const existing = categoryIconCache.get(key);
+  if (existing) return existing;
+
+  const size = selected ? CATEGORY_MARKER_SELECTED_SIZE : CATEGORY_MARKER_SIZE;
+  const icon = L.divIcon({
+    className: 'ms-category-marker-wrapper',
+    html: buildCategoryMarkerHtml(type, selected),
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -(size / 2 + 2)],
+  });
+  categoryIconCache.set(key, icon);
+  return icon;
+};
+
+const getMarkerAccessibleLabel = (res: PositionedResource, pinned: boolean): string => {
+  const categoryLabel = TYPE_LABELS[res.type] ?? res.type;
+  return [
+    res.name,
+    categoryLabel,
+    res.distanceMiles !== undefined ? `${formatApproxDistance(res.distanceMiles)} away` : null,
+    pinned ? 'Selected' : null,
+  ]
+    .filter(Boolean)
+    .join(' — ');
+};
+
+/**
+ * React-Leaflet does not update Marker `title`/`alt` after mount, and Leaflet
+ * reuses the existing DivIcon <div> across setIcon() calls. Keep DOM
+ * accessible name and selected state synchronized on every selection change.
+ */
+const syncMarkerAccessibility = (marker: L.Marker, label: string, pinned: boolean): void => {
+  marker.options.title = label;
+  const el = marker.getElement();
+  if (!el) return;
+  el.setAttribute('title', label);
+  el.setAttribute('aria-label', label);
+  el.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+  if (!el.getAttribute('role')) {
+    el.setAttribute('role', 'button');
+  }
+};
+
 interface MapViewControllerProps {
   center: [number, number];
   zoom: number;
   fitBoundsPoints: Array<[number, number]> | null;
   focusTarget: PositionedResource | null;
+  directoryFocusSeq: number;
   viewKey: string;
 }
 
@@ -125,9 +183,11 @@ const MapViewController: React.FC<MapViewControllerProps> = ({
   zoom,
   fitBoundsPoints,
   focusTarget,
+  directoryFocusSeq,
   viewKey,
 }) => {
   const map = useMap();
+  const lastFocusedSeqRef = useRef(0);
 
   useEffect(() => {
     const container = map.getContainer();
@@ -140,10 +200,15 @@ const MapViewController: React.FC<MapViewControllerProps> = ({
   useEffect(() => {
     map.invalidateSize();
 
-    if (focusTarget) {
+    // Only pan/zoom to a pin when explicitly triggered from the directory.
+    // Inline marker clicks and desktop hovers must never jump or recenter the map.
+    if (directoryFocusSeq > lastFocusedSeqRef.current && focusTarget) {
+      lastFocusedSeqRef.current = directoryFocusSeq;
       map.setView([focusTarget.displayLat, focusTarget.displayLng], Math.max(map.getZoom(), 12), { animate: true });
       return;
     }
+
+    lastFocusedSeqRef.current = directoryFocusSeq;
 
     if (fitBoundsPoints && fitBoundsPoints.length > 0) {
       map.fitBounds(fitBoundsPoints, { padding: [40, 40], maxZoom: 11, animate: true });
@@ -180,9 +245,12 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
   const [rememberZip, setRememberZip] = useState(false);
   const [rememberedZipValue, setRememberedZipValue] = useState<string | null>(null);
   const [pinnedResourceId, setPinnedResourceId] = useState<string | null>(null);
+  const [directoryFocusSeq, setDirectoryFocusSeq] = useState(0);
   const [directorySearch, setDirectorySearch] = useState('');
 
   const mapSectionRef = useRef<HTMLDivElement | null>(null);
+  const markerRefs = useRef<Map<string, L.Marker>>(new Map());
+  const lastOpenedDirectorySeqRef = useRef(0);
   const objectUrlRef = useRef<string | null>(null);
   const requestIdRef = useRef(0);
   const isMountedRef = useRef(true);
@@ -481,12 +549,33 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
     };
   }, [activeLocation, displayedDirectory, positionedData, radius, selectedState]);
 
+  // Open the selected marker's popup once per explicit directory focus action.
+  // Never reopen a popup that the user dismissed.
+  useEffect(() => {
+    if (directoryFocusSeq <= lastOpenedDirectorySeqRef.current || !pinnedResourceId) return;
+    lastOpenedDirectorySeqRef.current = directoryFocusSeq;
+    const marker = markerRefs.current.get(pinnedResourceId);
+    if (marker) {
+      marker.openPopup();
+    }
+  }, [directoryFocusSeq, pinnedResourceId]);
+
+  // Synchronize accessible name and aria-pressed state on rendered DivIcon markers.
+  useEffect(() => {
+    positionedData.forEach((res) => {
+      const marker = markerRefs.current.get(res.id);
+      if (!marker) return;
+      const pinned = pinnedResourceId === res.id;
+      syncMarkerAccessibility(marker, getMarkerAccessibleLabel(res, pinned), pinned);
+    });
+  }, [positionedData, pinnedResourceId]);
+
   const activeLocationKey = activeLocation
     ? activeLocation.kind === 'zip'
       ? `zip:${activeLocation.zip}`
       : `device:${activeLocation.coords.lat},${activeLocation.coords.lng}`
     : 'none';
-  const viewKey = `${activeTab}|${selectedState}|${activeLocationKey}|${radius}|${pinnedResourceId ?? ''}|${directorySearch.trim().toLowerCase()}|${displayedDirectory.length}`;
+  const viewKey = `${activeTab}|${selectedState}|${activeLocationKey}|${radius}|${directoryFocusSeq}|${directorySearch.trim().toLowerCase()}|${displayedDirectory.length}`;
 
   // ------------------------------------------------------------------- export
   const handleExportCSV = () => {
@@ -519,6 +608,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
 
   const focusOnMap = (id: string) => {
     setPinnedResourceId(id);
+    setDirectoryFocusSeq((seq) => seq + 1);
     mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -555,18 +645,18 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
       <section
         aria-labelledby="location-controls-heading"
         aria-busy={isBusy}
-        className="mb-4 rounded-2xl border border-brand-200/80 bg-white p-4 shadow-sm sm:p-5"
+        className="mb-4 rounded-2xl border border-brand-200 bg-white p-4 shadow-xs sm:p-5"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <h3
               id="location-controls-heading"
-              className="flex items-center gap-2 text-base font-extrabold tracking-tight text-stone-900"
+              className="flex items-center gap-2 text-base font-extrabold tracking-tight text-brand-800"
             >
               <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand-600" aria-hidden="true" />
               Location &amp; filters
             </h3>
-            <p className="mt-0.5 text-xs font-medium text-stone-600">
+            <p className="mt-0.5 text-xs font-medium text-muted">
               Browse by state, or search by 5-digit ZIP code or approximate device location. Choose &ldquo;All
               states&rdquo; to search across state lines.
             </p>
@@ -575,7 +665,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
           <div
             aria-live="polite"
             role="status"
-            className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-xl border border-brand-200/80 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-950"
+            className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-xl border border-brand-200 bg-mist px-3 py-1.5 text-xs font-bold text-brand-800"
           >
             {activeTab === 'ALL' ? (
               <span className="flex items-center -space-x-1" aria-hidden="true">
@@ -595,9 +685,9 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
               />
             )}
             <span>
-              <strong className="tabular-nums text-brand-800">{displayedDirectory.length}</strong>
+              <strong className="tabular-nums text-accent-600">{displayedDirectory.length}</strong>
               {isDirectoryFiltered && (
-                <span className="font-semibold text-stone-600"> of {categoryAndLocation.length}</span>
+                <span className="font-semibold text-muted"> of {categoryAndLocation.length}</span>
               )}{' '}
               {resultLabel}
             </span>
@@ -607,39 +697,43 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
             {selectedStateName ? (
               <span className="text-amber-900">in {selectedStateName}</span>
             ) : !activeLocationSummary ? (
-              <span className="text-stone-700">shown</span>
+              <span className="text-charcoal">shown</span>
             ) : null}
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
-          {/* ZIP search form */}
-          <form onSubmit={handleZipSubmit} noValidate className="min-w-0 lg:col-span-5">
+          {/* ZIP search form — treated as a geographic filter, not a personal address form */}
+          <form onSubmit={handleZipSubmit} noValidate autoComplete="off" className="min-w-0 lg:col-span-5">
             <label
               htmlFor="map-zip"
-              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-700"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-charcoal"
             >
               ZIP code
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 id="map-zip"
-                name="zip"
+                name="resource-zip-filter"
                 type="text"
                 inputMode="numeric"
-                autoComplete="postal-code"
+                autoComplete="off"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-bwignore="true"
+                data-form-type="other"
                 maxLength={5}
                 placeholder="e.g. 48201 or 02138"
                 aria-invalid={locationStatus.kind === 'invalid_zip'}
                 aria-describedby="map-zip-status"
-                className="min-h-[44px] w-full min-w-0 flex-1 rounded-xl border-2 border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm font-semibold text-stone-900 placeholder:text-stone-400 focus:border-brand-600 focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full min-w-0 flex-1 rounded-xl border-2 border-brand-200 bg-ivory px-3.5 py-2.5 text-sm font-semibold text-charcoal placeholder:text-muted/70 focus:border-brand-600 focus:bg-white focus:outline-none"
                 value={zipInput}
                 onChange={handleZipInputChange}
               />
               <button
                 type="submit"
                 disabled={isBusy}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {locationStatus.kind === 'loading_zip' ? (
                   <>
@@ -661,7 +755,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <label
                 htmlFor="map-state"
-                className="block text-xs font-bold uppercase tracking-wider text-stone-700"
+                className="block text-xs font-bold uppercase tracking-wider text-charcoal"
               >
                 State filter
               </label>
@@ -669,7 +763,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
                 <button
                   type="button"
                   onClick={() => handleStateChange('ALL')}
-                  className="text-xs font-bold text-brand-700 underline underline-offset-2 transition hover:text-brand-900"
+                  className="text-xs font-bold text-brand-600 underline underline-offset-2 transition hover:text-brand-800"
                 >
                   All states
                 </button>
@@ -677,9 +771,14 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
             </div>
             <select
               id="map-state"
+              name="resource-state-filter"
+              autoComplete="off"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
               value={selectedState}
               onChange={(e) => handleStateChange(e.target.value)}
-              className="min-h-[44px] w-full cursor-pointer rounded-xl border-2 border-stone-200 bg-stone-50 px-3 py-2.5 text-sm font-semibold text-stone-900 focus:border-brand-600 focus:bg-white focus:outline-none"
+              className="min-h-[44px] w-full cursor-pointer rounded-xl border-2 border-brand-200 bg-ivory px-3 py-2.5 text-sm font-semibold text-charcoal focus:border-brand-600 focus:bg-white focus:outline-none"
             >
               <option value="ALL">All states</option>
               {availableStates.map((st) => (
@@ -694,14 +793,14 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
           <div className="min-w-0 lg:col-span-4">
             <label
               htmlFor="map-radius"
-              className="mb-1.5 flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-stone-700"
+              className="mb-1.5 flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-charcoal"
             >
               <span>Search radius</span>
-              <span className={`tabular-nums ${isRadiusEnabled ? 'text-brand-700' : 'text-stone-500'}`}>
+              <span className={`tabular-nums ${isRadiusEnabled ? 'text-accent-600' : 'text-muted'}`}>
                 {radius} miles
               </span>
             </label>
-            <div className="flex min-h-[44px] flex-col justify-center rounded-xl border-2 border-stone-100 bg-stone-50 px-3.5 py-2">
+            <div className="flex min-h-[44px] flex-col justify-center rounded-xl border-2 border-brand-200/80 bg-ivory px-3.5 py-2">
               <input
                 id="map-radius"
                 type="range"
@@ -710,16 +809,16 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
                 step={RADIUS_STEP_MILES}
                 disabled={!isRadiusEnabled}
                 aria-describedby="map-radius-hint"
-                className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-stone-200 accent-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-brand-200 accent-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                 value={radius}
                 onChange={(e) => setRadius(Number(e.target.value))}
               />
-              <div className="mt-1 flex justify-between text-[11px] font-semibold text-stone-600 tabular-nums">
+              <div className="mt-1 flex justify-between text-[11px] font-semibold text-muted tabular-nums">
                 <span>{MIN_RADIUS_MILES} mi</span>
                 <span>{MAX_RADIUS_MILES} mi</span>
               </div>
             </div>
-            <p id="map-radius-hint" className="mt-1 text-xs font-medium text-stone-600">
+            <p id="map-radius-hint" className="mt-1 text-xs font-medium text-muted">
               {isRadiusEnabled
                 ? 'Distances are approximate straight-line miles.'
                 : 'Search a valid ZIP or use your location to enable radius filtering.'}
@@ -728,13 +827,13 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
         </div>
 
         {/* Action row: Use my location, Clear location, Remember ZIP */}
-        <div className="mt-4 flex flex-col gap-3 border-t border-stone-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 border-t border-brand-200/70 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={handleUseMyLocation}
               disabled={isBusy}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-brand-300 bg-brand-50 px-4 py-2 text-sm font-bold text-brand-900 transition hover:border-brand-500 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-brand-300 bg-mist px-4 py-2 text-sm font-bold text-brand-800 transition hover:border-brand-600 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {locationStatus.kind === 'loading_device' ? (
                 <>
@@ -759,7 +858,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
               type="button"
               onClick={handleClearLocation}
               disabled={!hasLocationOrDraft}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-700 transition hover:border-stone-400 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-white px-4 py-2 text-sm font-bold text-charcoal transition hover:border-brand-300 hover:bg-mist disabled:cursor-not-allowed disabled:opacity-45"
             >
               Clear location
             </button>
@@ -767,18 +866,18 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
 
           <label
             htmlFor="remember-zip"
-            className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-xl px-1 py-1.5 text-xs font-semibold leading-snug text-stone-700 sm:max-w-sm sm:items-center"
+            className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-xl px-1 py-1.5 text-xs font-semibold leading-snug text-charcoal sm:max-w-sm sm:items-center"
           >
             <input
               id="remember-zip"
               type="checkbox"
               checked={rememberZip}
               onChange={(e) => handleRememberZipChange(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-stone-300 accent-brand-600 sm:mt-0"
+              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-brand-300 accent-brand-600 sm:mt-0"
             />
             <span>
               Remember my ZIP on this device
-              <span className="block font-medium text-stone-600">
+              <span className="block font-medium text-muted">
                 {rememberedZipValue
                   ? `Saved home ZIP: ${rememberedZipValue}. Retained while browsing other states; uncheck or click Clear location to remove.`
                   : 'Saves only a manually searched ZIP. Device location is not saved.'}
@@ -918,7 +1017,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
 
       {/* ------------------------------------------------------------ the map */}
       <div className="relative w-full overflow-hidden rounded-2xl border border-brand-200/80 bg-white shadow-lg">
-        <div className="relative h-[320px] w-full overflow-hidden sm:h-[440px] md:h-[540px]">
+        <div className="relative h-[440px] w-full overflow-hidden sm:h-[460px] md:h-[540px]">
           {isLoading && (
             <div className="absolute inset-0 z-[500] flex flex-col items-center justify-center bg-stone-900/30 p-6 backdrop-blur-sm">
               <div className="animate-scale-in flex max-w-sm flex-col items-center rounded-2xl border border-stone-200 bg-white/95 p-6 text-center shadow-2xl">
@@ -949,100 +1048,130 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
               zoom={mapZoom}
               fitBoundsPoints={fitBoundsPoints}
               focusTarget={focusTarget}
+              directoryFocusSeq={directoryFocusSeq}
               viewKey={viewKey}
             />
 
             {activeLocation && (
               <>
-                <Circle
-                  center={[activeLocation.coords.lat, activeLocation.coords.lng]}
-                  radius={radius * METERS_PER_MILE}
-                  pathOptions={{
-                    color: '#ea580c',
-                    weight: 1.5,
-                    dashArray: '6 6',
-                    fillColor: '#fb923c',
-                    fillOpacity: 0.08,
-                  }}
-                />
-                <CircleMarker
-                  center={[activeLocation.coords.lat, activeLocation.coords.lng]}
-                  radius={6}
-                  pathOptions={{
-                    color: '#ffffff',
-                    weight: 2,
-                    fillColor: '#1c1917',
-                    fillOpacity: 0.95,
-                  }}
-                >
-                  <Popup>
-                    <p className="max-w-[210px] text-xs font-semibold leading-snug text-stone-800">
-                      {activeLocation.kind === 'zip'
-                        ? `Approximate center for ZIP ${activeLocation.zip} (${radius} mi radius).`
-                        : `Approximate device location (${radius} mi radius). Not saved.`}
-                    </p>
-                  </Popup>
-                </CircleMarker>
+                <Pane name="search-radius" style={{ zIndex: 350, pointerEvents: 'none' }}>
+                  <Circle
+                    center={[activeLocation.coords.lat, activeLocation.coords.lng]}
+                    radius={radius * METERS_PER_MILE}
+                    interactive={false}
+                    pathOptions={{
+                      color: '#ea580c',
+                      weight: 1.5,
+                      dashArray: '6 6',
+                      fillColor: '#fb923c',
+                      fillOpacity: 0.08,
+                    }}
+                  />
+                </Pane>
+                <Pane name="search-center" style={{ zIndex: 450 }}>
+                  <CircleMarker
+                    center={[activeLocation.coords.lat, activeLocation.coords.lng]}
+                    radius={5}
+                    pathOptions={{
+                      color: '#ffffff',
+                      weight: 2,
+                      fillColor: '#134e4a',
+                      fillOpacity: 0.95,
+                    }}
+                  >
+                    <Popup>
+                      <p className="max-w-[210px] text-xs font-semibold leading-snug text-charcoal">
+                        {activeLocation.kind === 'zip'
+                          ? `Approximate center for ZIP ${activeLocation.zip} (${radius} mi radius).`
+                          : `Approximate device location (${radius} mi radius). Not saved.`}
+                      </p>
+                    </Popup>
+                  </CircleMarker>
+                </Pane>
               </>
             )}
 
             {positionedData.map((res) => {
               const pinned = pinnedResourceId === res.id;
+              const categoryAccent = getCategoryAccentColor(res.type);
+              const markerTitle = getMarkerAccessibleLabel(res, pinned);
+
               return (
-                <CircleMarker
+                <Marker
                   key={res.id}
-                  center={[res.displayLat, res.displayLng]}
-                  pathOptions={{
-                    color: 'white',
-                    weight: 2,
-                    fillColor: pinned ? COLORS.HOVER : (COLORS[res.type] ?? currentColor),
-                    fillOpacity: 0.92,
+                  position={[res.displayLat, res.displayLng]}
+                  icon={getCategoryDivIcon(res.type, pinned)}
+                  keyboard={true}
+                  title={markerTitle}
+                  alt={markerTitle}
+                  zIndexOffset={pinned ? 1000 : 0}
+                  ref={(instance) => {
+                    if (instance) {
+                      markerRefs.current.set(res.id, instance);
+                      syncMarkerAccessibility(instance, markerTitle, pinned);
+                    } else {
+                      markerRefs.current.delete(res.id);
+                    }
                   }}
-                  radius={pinned ? 14 : 9}
                   eventHandlers={{
-                    mouseover: (e) => e.target.openPopup(),
+                    mouseover: (e) => {
+                      e.target.openPopup();
+                    },
                     click: (e) => {
                       setPinnedResourceId(res.id);
                       e.target.openPopup();
                     },
                   }}
                 >
-                  <Popup closeButton={false} className="custom-ms-popup">
-                    <div className="w-[220px] max-w-[calc(100vw-80px)] sm:w-56">
-                      <h3 className="mb-1 break-words text-sm font-extrabold leading-tight text-stone-900">
+                  <Popup
+                    closeButton={true}
+                    autoPan={true}
+                    autoPanPaddingTopLeft={[12, 92]}
+                    autoPanPaddingBottomRight={[12, 56]}
+                    maxWidth={260}
+                    minWidth={200}
+                    className="custom-ms-popup"
+                  >
+                    <div className="w-[224px] max-w-[calc(100vw-88px)] sm:w-56">
+                      <h3 className="mb-1 break-words pr-9 text-sm font-extrabold leading-tight text-brand-800">
                         {res.name}
                       </h3>
-                      <p className="mb-2 break-words text-xs font-medium leading-snug text-stone-600">
+                      <p className="mb-2 break-words pr-7 text-xs font-medium leading-snug text-muted">
                         {[res.address, res.city, getResourceState(res), res.zip].filter(Boolean).join(', ')}
                       </p>
 
                       <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
                         <span
-                          className="rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white"
-                          style={{ backgroundColor: COLORS[res.type] ?? currentColor }}
+                          className="inline-flex items-center gap-1 rounded-md border-[1.5px] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-charcoal"
+                          style={{ borderColor: categoryAccent }}
                         >
+                          <ResourceCategoryIcon
+                            type={res.type}
+                            className="h-3 w-3 shrink-0 text-brand-800"
+                            strokeWidth={2.3}
+                          />
                           {res.type}
                         </span>
                         {res.distanceMiles !== undefined && (
-                          <span className="rounded bg-stone-100 px-2 py-0.5 text-[11px] font-bold text-stone-700 tabular-nums">
+                          <span className="rounded bg-ivory px-2 py-0.5 text-[11px] font-bold text-charcoal ring-1 ring-brand-200 tabular-nums">
                             {formatApproxDistance(res.distanceMiles)}
                           </span>
                         )}
                         {pinned && (
-                          <span className="text-[10px] font-black uppercase tracking-wider text-brand-700">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-brand-600">
                             Pinned
                           </span>
                         )}
                       </div>
 
-                      <p className="mb-3 border-l-2 border-brand-200 pl-2 text-xs italic leading-relaxed text-stone-700 line-clamp-3">
+                      <p className="mb-3 border-l-2 border-brand-200 pl-2 text-xs italic leading-relaxed text-charcoal line-clamp-3">
                         {res.description}
                       </p>
 
                       {res.phone && (
                         <a
                           href={`tel:${res.phone.replace(/[^\d+]/g, '')}`}
-                          className="mb-2 inline-flex min-h-[36px] items-center text-xs font-bold text-brand-700 underline underline-offset-2"
+                          className="mb-2 inline-flex min-h-[36px] items-center text-xs font-bold text-brand-600 underline underline-offset-2 hover:text-brand-800"
                         >
                           {res.phone}
                         </a>
@@ -1053,27 +1182,51 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
                           href={res.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-stone-900 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-600"
+                          className="ms-popup-cta flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-700"
                         >
                           View details
                         </a>
                       )}
 
                       {res.offset && (
-                        <p className="mt-2 text-[11px] leading-tight text-stone-500">
+                        <p className="mt-2 text-[11px] leading-tight text-muted">
                           Marker nudged slightly to separate it from others at the same address.
                         </p>
                       )}
                     </div>
                   </Popup>
-                </CircleMarker>
+                </Marker>
               );
             })}
           </MapContainer>
         </div>
 
+        {/* Compact category legend shown when All Resources is active (kept outside the map canvas) */}
+        {activeTab === 'ALL' && (
+          <div
+            aria-label="Map marker legend"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-brand-200/80 bg-white px-4 py-2 text-xs font-semibold text-charcoal"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted">Markers:</span>
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {CATEGORY_LEGEND_ITEMS.map((item) => (
+                <li key={item.type} className="inline-flex items-center gap-1.5">
+                  <span
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 bg-white shadow-xs"
+                    style={{ borderColor: item.color }}
+                    aria-hidden="true"
+                  >
+                    <ResourceCategoryIcon type={item.type} className="h-3.5 w-3.5 text-brand-800" strokeWidth={2.2} />
+                  </span>
+                  <span>{item.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Map footer bar with approximate-location disclosure and external map tile attribution */}
-        <div className="flex flex-col gap-2 border-t border-stone-200 bg-stone-50/90 px-4 py-2.5 text-xs text-stone-600 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-brand-200/80 bg-mist/70 px-4 py-2.5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p className="leading-snug">
             Distances and locations are approximate straight-line estimates. Approximate device location is used for
             searching and is not saved. Map tiles are loaded externally from{' '}
@@ -1081,7 +1234,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-stone-700 underline underline-offset-2 hover:text-brand-700"
+              className="font-semibold text-brand-800 underline underline-offset-2 hover:text-brand-600"
             >
               OpenStreetMap
             </a>{' '}
@@ -1091,7 +1244,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
             <button
               type="button"
               onClick={() => setPinnedResourceId(null)}
-              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:border-brand-400 hover:text-brand-800"
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-bold text-charcoal transition hover:border-brand-400 hover:text-brand-800"
             >
               Clear pinned view
             </button>
@@ -1102,23 +1255,26 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
       {/* ---------------------------------------------------------- directory */}
       <section
         aria-labelledby="directory-heading"
-        className="mt-8 rounded-2xl border border-brand-200/80 bg-white p-4 shadow-sm sm:p-6"
+        className="mt-8 rounded-2xl border border-brand-200 bg-white p-4 shadow-xs sm:p-6"
       >
-        <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-start">
           <div className="min-w-0">
             <h3
               id="directory-heading"
-              className="flex flex-wrap items-center gap-2 text-lg font-extrabold tracking-tight text-stone-900 sm:text-xl"
+              className="flex flex-wrap items-center gap-2 text-lg font-extrabold tracking-tight text-brand-800 sm:text-xl"
             >
               {TYPE_LABELS[activeTab] ?? 'Resources'} directory
-              <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-bold text-brand-900 tabular-nums">
+              <span className="rounded-full border border-brand-200 bg-mist px-2.5 py-0.5 text-xs font-bold tabular-nums text-accent-600">
                 {displayedDirectory.length}
+                {isDirectoryFiltered ? (
+                  <span className="font-semibold text-muted"> of {categoryAndLocation.length}</span>
+                ) : null}
               </span>
             </h3>
-            <p className="mt-1 text-xs font-medium text-stone-600">
+            <p className="mt-1 text-xs font-medium text-muted">
               {activeLocation
-                ? 'Sorted by approximate distance. Select any entry to pin it on the map above.'
-                : 'Select any entry to pin it on the map above.'}
+                ? 'Sorted by approximate distance. Directory search filters only the text of these current results without changing ZIP, radius, or state.'
+                : 'Directory search filters only the text of these current results without changing ZIP, radius, or state.'}
             </p>
           </div>
 
@@ -1128,17 +1284,33 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
             </label>
             <input
               id="directory-search"
+              name="resource-directory-filter"
               type="search"
-              placeholder="Search name, clinic, city or ZIP…"
+              autoComplete="off"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-bwignore="true"
+              data-form-type="other"
+              placeholder="Filter current results…"
+              aria-describedby={isDirectoryFiltered ? 'directory-filter-status' : undefined}
               value={directorySearch}
               onChange={(e) => setDirectorySearch(e.target.value)}
-              className="min-h-[44px] w-full min-w-0 rounded-xl border-2 border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-brand-600 sm:w-64"
+              className="min-h-[44px] w-full min-w-0 rounded-xl border-2 border-brand-200 bg-ivory px-3.5 py-2.5 text-sm font-medium text-charcoal outline-none transition placeholder:text-muted/70 focus:border-brand-600 focus:bg-white sm:w-64"
             />
+            {isDirectoryFiltered && (
+              <button
+                type="button"
+                onClick={() => setDirectorySearch('')}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl border-2 border-brand-300 bg-mist px-3.5 py-2 text-xs font-bold text-brand-800 transition hover:border-brand-600 hover:bg-brand-100"
+              >
+                Clear directory search
+              </button>
+            )}
             <button
               type="button"
               onClick={handleExportCSV}
               disabled={displayedDirectory.length === 0}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-stone-900"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand-600"
             >
               <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -1152,6 +1324,30 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
             </button>
           </div>
         </div>
+
+        {isDirectoryFiltered && (
+          <div
+            id="directory-filter-status"
+            role="status"
+            aria-live="polite"
+            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-950"
+          >
+            <span>
+              Directory keyword filter active: showing{' '}
+              <strong className="tabular-nums">{displayedDirectory.length}</strong> of{' '}
+              <strong className="tabular-nums">{categoryAndLocation.length}</strong> results matching{' '}
+              <span className="font-bold">&ldquo;{directorySearch.trim()}&rdquo;</span>.
+              {activeLocationSummary ? ` ${activeLocationSummary}.` : ''}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDirectorySearch('')}
+              className="font-bold text-brand-800 underline underline-offset-2 hover:text-brand-950"
+            >
+              Clear directory search
+            </button>
+          </div>
+        )}
 
         {isLoading ? (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1235,17 +1431,17 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
                   <article
                     className={`flex h-full flex-col justify-between rounded-xl border p-4 transition-all duration-200 ${
                       pinned
-                        ? 'border-brand-500 bg-brand-50/70 shadow-md ring-2 ring-brand-500/20'
-                        : 'border-stone-200 bg-stone-50/60 hover:-translate-y-0.5 hover:border-brand-300 hover:bg-white hover:shadow-md'
+                        ? 'border-brand-600 bg-mist shadow-sm ring-2 ring-brand-600/20'
+                        : 'border-brand-200/90 bg-white hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-sm'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="mb-1.5 flex items-start justify-between gap-2">
-                        <h4 className="break-words text-sm font-extrabold leading-snug text-stone-900">
+                        <h4 className="break-words text-sm font-extrabold leading-snug text-brand-800">
                           {item.name}
                         </h4>
                         {pinned && (
-                          <span className="shrink-0 rounded bg-brand-700 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                          <span className="shrink-0 rounded bg-brand-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                             Pinned
                           </span>
                         )}
@@ -1253,35 +1449,40 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
 
                       <div className="mb-2 flex flex-wrap items-center gap-1.5">
                         <span
-                          className="rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white"
-                          style={{ backgroundColor: COLORS[item.type] ?? currentColor }}
+                          className="inline-flex items-center gap-1 rounded-md border-[1.5px] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-charcoal"
+                          style={{ borderColor: getCategoryAccentColor(item.type) }}
                         >
+                          <ResourceCategoryIcon
+                            type={item.type}
+                            className="h-3 w-3 shrink-0 text-brand-800"
+                            strokeWidth={2.3}
+                          />
                           {item.type}
                         </span>
                         {item.distanceMiles !== undefined && (
-                          <span className="rounded bg-white px-2 py-0.5 text-xs font-bold text-stone-700 ring-1 ring-stone-200 tabular-nums">
+                          <span className="rounded bg-ivory px-2 py-0.5 text-xs font-bold text-charcoal ring-1 ring-brand-200 tabular-nums">
                             {formatApproxDistance(item.distanceMiles)} away
                           </span>
                         )}
                       </div>
 
                       {item.address && (
-                        <p className="mb-1 break-words text-xs font-medium text-stone-700">{item.address}</p>
+                        <p className="mb-1 break-words text-xs font-medium text-charcoal">{item.address}</p>
                       )}
-                      <p className="mb-2 break-words text-xs font-semibold text-stone-600">
+                      <p className="mb-2 break-words text-xs font-semibold text-muted">
                         {[item.city, getResourceState(item), item.zip].filter(Boolean).join(', ')}
                       </p>
-                      <p className="mb-3 break-words border-l-2 border-brand-200 pl-2 text-xs italic leading-relaxed text-stone-600 line-clamp-2">
+                      <p className="mb-3 break-words border-l-2 border-brand-200 pl-2 text-xs italic leading-relaxed text-muted line-clamp-2">
                         {item.description}
                       </p>
                     </div>
 
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/70 pt-2.5">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-brand-200/70 pt-2.5">
                       <button
                         type="button"
                         onClick={() => focusOnMap(item.id)}
                         aria-pressed={pinned}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-brand-700 transition hover:bg-brand-50 hover:text-brand-900"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-brand-600 transition hover:bg-mist hover:text-brand-800"
                       >
                         <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path
@@ -1300,7 +1501,7 @@ const MapBoard: React.FC<MapBoardProps> = ({ resources, activeTab, isLoading = f
                           href={item.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-xs font-bold text-stone-800 underline underline-offset-2 transition hover:bg-stone-100 hover:text-brand-700"
+                          className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-xs font-bold text-charcoal underline underline-offset-2 transition hover:bg-mist hover:text-brand-600"
                         >
                           View profile &rarr;
                         </a>

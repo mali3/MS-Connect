@@ -170,8 +170,8 @@ const MobileNav: React.FC<MobileNavProps> = ({
 
   const stateClass = (active: boolean) =>
     active
-      ? 'bg-brand-100/90 font-extrabold text-brand-700'
-      : 'font-semibold text-stone-700 hover:bg-brand-50 hover:text-stone-950 active:bg-brand-100/70';
+      ? 'bg-brand-100 font-extrabold text-brand-800'
+      : 'font-semibold text-charcoal hover:bg-mist hover:text-brand-800 active:bg-brand-100/80';
 
   const activeBar = (active: boolean) =>
     active ? (
@@ -189,7 +189,7 @@ const MobileNav: React.FC<MobileNavProps> = ({
     <>
       <nav
         aria-label="Mobile primary"
-        className="fixed inset-x-0 bottom-0 z-[1200] border-t border-brand-200/90 bg-[#fff9f4]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-6px_rgb(28_25_23_/_0.14)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-[1200] border-t border-brand-200 bg-ivory/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-6px_rgb(19_78_74_/_0.12)] backdrop-blur-md md:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-[minmax(0,0.9fr)_minmax(0,1.08fr)_minmax(0,1.28fr)_minmax(0,0.87fr)_minmax(0,0.87fr)] items-stretch gap-0.5 px-1 py-1 sm:grid-cols-5 sm:gap-1 sm:px-2">
           {/* Home */}
@@ -326,7 +326,7 @@ const MobileNav: React.FC<MobileNavProps> = ({
           <div
             aria-hidden="true"
             onClick={() => closeMenu(true)}
-            className="animate-fade-in absolute inset-0 bg-stone-950/55 backdrop-blur-sm"
+            className="animate-fade-in absolute inset-0 bg-brand-950/50 backdrop-blur-sm"
           />
 
           <div
@@ -335,17 +335,17 @@ const MobileNav: React.FC<MobileNavProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-more-heading"
-            className="animate-fade-up relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-y-auto overscroll-contain rounded-t-3xl border-x border-t border-brand-200 bg-[#fff9f4] px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-2xl"
+            className="animate-fade-up relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-y-auto overscroll-contain rounded-t-3xl border-x border-t border-brand-200 bg-ivory px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-2xl"
           >
-            <div className="mb-3 flex items-center justify-between border-b border-brand-200/80 pb-3 pl-1">
-              <h2 id="mobile-more-heading" className="text-lg font-extrabold tracking-tight text-stone-900">
+            <div className="mb-3 flex items-center justify-between border-b border-brand-200 pb-3 pl-1">
+              <h2 id="mobile-more-heading" className="text-lg font-extrabold tracking-tight text-brand-800">
                 More pages
               </h2>
               <button
                 type="button"
                 onClick={() => closeMenu(true)}
                 aria-label="Close more menu"
-                className="grid h-11 w-11 place-items-center rounded-xl border border-brand-200 bg-white text-stone-700 transition-colors hover:bg-brand-100 hover:text-stone-950"
+                className="grid h-11 w-11 place-items-center rounded-xl border border-brand-200 bg-white text-charcoal transition-colors hover:bg-mist hover:text-brand-800"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -375,20 +375,20 @@ const MobileNav: React.FC<MobileNavProps> = ({
                         aria-current={active ? 'page' : undefined}
                         className={`flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-colors ${
                           active
-                            ? 'border-brand-400 bg-brand-100/90 text-brand-800'
-                            : 'border-brand-200/70 bg-white text-stone-900 hover:border-brand-300 hover:bg-brand-50'
+                            ? 'border-brand-600 bg-brand-100 text-brand-800'
+                            : 'border-brand-200 bg-white text-charcoal hover:border-brand-300 hover:bg-mist'
                         }`}
                       >
                         <span className="min-w-0">
                           <span className="block text-base font-extrabold leading-snug">
                             {route.label}
                             {active && (
-                              <span className="ml-2 text-xs font-bold text-brand-700">(Current page)</span>
+                              <span className="ml-2 text-xs font-bold text-brand-600">(Current page)</span>
                             )}
                           </span>
                           <span
                             className={`mt-0.5 block text-xs leading-snug ${
-                              active ? 'text-brand-800/90' : 'text-stone-600'
+                              active ? 'text-brand-800' : 'text-muted'
                             }`}
                           >
                             {desc}
@@ -396,7 +396,7 @@ const MobileNav: React.FC<MobileNavProps> = ({
                         </span>
                         <svg
                           viewBox="0 0 24 24"
-                          className={`h-5 w-5 shrink-0 ${active ? 'text-brand-700' : 'text-stone-500'}`}
+                          className={`h-5 w-5 shrink-0 ${active ? 'text-brand-600' : 'text-muted'}`}
                           fill="none"
                           stroke="currentColor"
                           strokeWidth="2.4"

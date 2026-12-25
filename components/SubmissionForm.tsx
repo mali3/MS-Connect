@@ -8,9 +8,9 @@ import { SITE_EMAIL } from '../seo';
  */
 const SubmissionForm: React.FC = () => {
   return (
-    <div className="rounded-2xl border border-brand-200/80 bg-white/95 p-6 shadow-xl sm:p-10">
+    <div className="rounded-2xl border border-brand-200 bg-white p-6 shadow-sm sm:p-10">
       <div className="mx-auto max-w-xl text-center">
-        <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+        <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-600">
           <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path
               strokeLinecap="round"
@@ -20,14 +20,14 @@ const SubmissionForm: React.FC = () => {
             />
           </svg>
         </span>
-        <h2 className="mb-3 text-xl font-bold text-stone-900 sm:text-2xl">
+        <h2 className="mb-3 text-xl font-bold text-brand-800 sm:text-2xl">
           Online submissions are temporarily unavailable
         </h2>
-        <p className="leading-relaxed text-stone-700">
+        <p className="leading-relaxed text-charcoal">
           We are not accepting online resource registrations right now while we build a secure submission workflow. To
           request a new listing or update an existing clinic, rehabilitation center, or support group, please email us
           directly at{' '}
-          <a href={`mailto:${SITE_EMAIL}`} className="font-bold text-brand-700 underline hover:text-brand-800">
+          <a href={`mailto:${SITE_EMAIL}`} className="break-all font-bold text-brand-600 underline hover:text-brand-800">
             {SITE_EMAIL}
           </a>
           .

@@ -73,11 +73,11 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
   const hasActiveFilters = Object.values(filters).some(Boolean);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-brand-200/80 bg-white/95 shadow-xl">
-      <div className="flex flex-col items-start justify-between gap-4 bg-stone-950 p-5 sm:p-6 md:flex-row md:items-center">
+    <div className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
+      <div className="flex flex-col items-start justify-between gap-4 bg-brand-900 p-5 sm:p-6 md:flex-row md:items-center">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Research registry</h2>
-          <p className="mt-1 text-sm text-brand-200/80">
+          <p className="mt-1 text-sm text-[#E2EFEC]">
             Browse and filter {trials.length} multiple sclerosis studies.
           </p>
         </div>
@@ -85,22 +85,22 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
           type="button"
           onClick={() => setFilters({ ...EMPTY_FILTERS })}
           disabled={!hasActiveFilters}
-          className="w-full rounded-lg border border-stone-700 bg-stone-800 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-stone-300 transition hover:bg-brand-600 hover:text-white disabled:opacity-40 disabled:hover:bg-stone-800 disabled:hover:text-stone-300 md:w-auto"
+          className="min-h-[44px] w-full rounded-xl border border-brand-400/60 bg-brand-800 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-brand-600 disabled:opacity-45 disabled:hover:bg-brand-800 md:w-auto"
         >
           Reset all filters
         </button>
       </div>
 
       {/* ------------------------------------------------- mobile filter panel */}
-      <div className="grid grid-cols-1 gap-3 border-b border-brand-100 bg-brand-50/40 p-4 sm:grid-cols-2 lg:hidden">
+      <div className="grid grid-cols-1 gap-3 border-b border-brand-200/80 bg-mist p-4 sm:grid-cols-2 lg:hidden">
         <div>
-          <label htmlFor="trial-m-title" className="mb-1 block text-[10px] font-black uppercase tracking-widest text-stone-500">
+          <label htmlFor="trial-m-title" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">
             Search titles
           </label>
           <input id="trial-m-title" type="search" className={filterInputClass} value={filters.title} onChange={(e) => handleFilterChange('title', e.target.value)} />
         </div>
         <div>
-          <label htmlFor="trial-m-status" className="mb-1 block text-[10px] font-black uppercase tracking-widest text-stone-500">
+          <label htmlFor="trial-m-status" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">
             Status
           </label>
           <select id="trial-m-status" className={filterInputClass} value={filters.status} onChange={(e) => handleFilterChange('status', e.target.value)}>
@@ -113,13 +113,13 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
           </select>
         </div>
         <div>
-          <label htmlFor="trial-m-cond" className="mb-1 block text-[10px] font-black uppercase tracking-widest text-stone-500">
+          <label htmlFor="trial-m-cond" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">
             Conditions
           </label>
           <input id="trial-m-cond" type="search" className={filterInputClass} value={filters.conditions} onChange={(e) => handleFilterChange('conditions', e.target.value)} />
         </div>
         <div>
-          <label htmlFor="trial-m-loc" className="mb-1 block text-[10px] font-black uppercase tracking-widest text-stone-500">
+          <label htmlFor="trial-m-loc" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">
             Location
           </label>
           <input id="trial-m-loc" type="search" className={filterInputClass} value={filters.locations} onChange={(e) => handleFilterChange('locations', e.target.value)} />
@@ -129,7 +129,7 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
       {/* ------------------------------------------------------ mobile results */}
       <ul className="divide-y divide-brand-100 lg:hidden">
         {filteredTrials.length === 0 ? (
-          <li className="p-10 text-center text-sm font-medium italic text-stone-400">
+          <li className="p-10 text-center text-sm font-medium italic text-muted">
             No clinical trials match your current filters.
           </li>
         ) : (
@@ -154,22 +154,22 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
                 )}
                 {trial.age && <span className="text-[11px] font-semibold text-stone-500">{trial.age}</span>}
               </div>
-              <dl className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-stone-600">
+              <dl className="mt-3 space-y-1.5 text-xs leading-relaxed text-charcoal">
                 {trial.conditions && (
                   <div>
-                    <dt className="inline font-black uppercase tracking-wider text-stone-400">Conditions: </dt>
+                    <dt className="inline font-bold uppercase tracking-wider text-muted">Conditions: </dt>
                     <dd className="inline">{trial.conditions.replace(/\|/g, ', ')}</dd>
                   </div>
                 )}
                 {trial.interventions && (
                   <div>
-                    <dt className="inline font-black uppercase tracking-wider text-stone-400">Interventions: </dt>
+                    <dt className="inline font-bold uppercase tracking-wider text-muted">Interventions: </dt>
                     <dd className="inline italic">{trial.interventions.replace(/\|/g, ', ')}</dd>
                   </div>
                 )}
                 {trial.locations && (
                   <div>
-                    <dt className="inline font-black uppercase tracking-wider text-stone-400">Locations: </dt>
+                    <dt className="inline font-bold uppercase tracking-wider text-muted">Locations: </dt>
                     <dd className="inline">{trial.locations}</dd>
                   </div>
                 )}
@@ -198,9 +198,9 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
             <col className="w-[15%]" />
           </colgroup>
           <thead className="sticky top-0 z-20">
-            <tr className="border-b border-brand-200 bg-brand-50">
+            <tr className="border-b border-brand-200 bg-mist">
               {['Study title', 'Status', 'Conditions', 'Interventions', 'Sex', 'Age range', 'Locations'].map((h) => (
-                <th key={h} scope="col" className="px-4 py-4 text-[10px] font-black uppercase tracking-widest text-stone-500">
+                <th key={h} scope="col" className="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-brand-800">
                   {h}
                 </th>
               ))}
@@ -305,8 +305,8 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="bg-brand-50/20 px-6 py-24 text-center font-medium italic text-stone-400">
-                  <svg className="mx-auto mb-4 h-12 w-12 text-brand-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <td colSpan={7} className="bg-mist/30 px-6 py-24 text-center font-medium italic text-muted">
+                  <svg className="mx-auto mb-4 h-12 w-12 text-brand-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   No clinical trials match your current filters.
@@ -322,16 +322,16 @@ const TrialsBoard: React.FC<TrialsBoardProps> = ({ trials }) => {
           <button
             type="button"
             onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-            className="rounded-full border-2 border-brand-300 px-6 py-2.5 text-xs font-bold uppercase tracking-widest text-brand-800 transition hover:bg-brand-50"
+            className="min-h-[44px] rounded-xl border-2 border-brand-600 px-6 py-2 text-xs font-bold uppercase tracking-wider text-brand-800 transition hover:bg-mist"
           >
             Show {Math.min(remaining, PAGE_SIZE)} more
           </button>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-200 bg-brand-50/50 p-4 text-[10px] font-bold uppercase tracking-widest text-stone-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-200 bg-mist p-4 text-[11px] font-bold uppercase tracking-wider text-muted">
         <span aria-live="polite">
-          Showing <span className="text-brand-700">{visibleTrials.length}</span> of {filteredTrials.length} matching
+          Showing <span className="tabular-nums text-accent-600">{visibleTrials.length}</span> of {filteredTrials.length} matching
           studies ({trials.length} total)
         </span>
         <span>Source: ClinicalTrials.gov</span>

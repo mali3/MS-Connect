@@ -163,10 +163,10 @@ const App: React.FC = () => {
   const renderTrialsPage = () => (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-10 text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-brand-800 sm:text-4xl">
           Multiple sclerosis clinical trials
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-balance text-base text-stone-600 sm:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-balance text-base text-muted sm:text-lg">
           Active clinical trials and observational studies curated for the MS community. Filter by status, condition,
           intervention, age range or location.
         </p>
@@ -178,10 +178,10 @@ const App: React.FC = () => {
   const renderTreatmentsPage = () => (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-brand-800 sm:text-4xl">
           MS treatments &amp; disease-modifying therapies
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-balance text-base text-stone-600 sm:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-balance text-base text-muted sm:text-lg">
           Educational reference information on FDA-approved disease-modifying therapies for multiple sclerosis. Compare
           administration methods, dosing schedules and source links, and review any treatment decision with your
           healthcare professional.
@@ -276,15 +276,15 @@ const App: React.FC = () => {
 
   const renderContact = () => (
     <div className="mx-auto max-w-xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="mb-2 text-center text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+      <h1 className="mb-2 text-center text-3xl font-extrabold tracking-tight text-brand-800 sm:text-4xl">
         Connect with us
       </h1>
-      <p className="mb-10 text-center leading-relaxed text-stone-600">
+      <p className="mb-10 text-center leading-relaxed text-muted">
         Share feedback, report an out-of-date listing, or ask a general question about the directory.
       </p>
 
-      <div className="rounded-2xl border border-brand-200/80 bg-white/90 p-6 text-center shadow-xl sm:p-10">
-        <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+      <div className="rounded-2xl border border-brand-200 bg-white p-6 text-center shadow-sm sm:p-10">
+        <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-600">
           <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path
               strokeLinecap="round"
@@ -294,13 +294,13 @@ const App: React.FC = () => {
             />
           </svg>
         </span>
-        <h2 className="mb-3 text-xl font-bold text-stone-900 sm:text-2xl">
+        <h2 className="mb-3 text-xl font-bold text-brand-800 sm:text-2xl">
           Online submissions are temporarily unavailable
         </h2>
-        <p className="leading-relaxed text-stone-700">
+        <p className="leading-relaxed text-charcoal">
           Our online contact form is not active yet while we prepare a secure submission workflow. For general
           inquiries, feedback, or corrections to a listing, please email us at{' '}
-          <a href={`mailto:${SITE_EMAIL}`} className="font-bold text-brand-700 underline hover:text-brand-800">
+          <a href={`mailto:${SITE_EMAIL}`} className="break-all font-bold text-brand-600 underline hover:text-brand-800">
             {SITE_EMAIL}
           </a>
           .
@@ -316,8 +316,8 @@ const App: React.FC = () => {
   const renderJoin = () => (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-10 text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">Register a resource</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-balance text-base text-stone-600">
+        <h1 className="text-3xl font-extrabold tracking-tight text-brand-800 sm:text-4xl">Register a resource</h1>
+        <p className="mx-auto mt-4 max-w-2xl text-balance text-base text-muted">
           Help people with MS find clinics, rehabilitation centers and support groups in their area.
         </p>
       </div>
@@ -327,18 +327,18 @@ const App: React.FC = () => {
 
   const renderAdminUnavailable = () => (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-brand-200/80 bg-white p-8 text-center shadow-2xl sm:p-10">
-        <h1 className="mb-4 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+      <div className="w-full max-w-md rounded-2xl border border-brand-200 bg-white p-8 text-center shadow-sm sm:p-10">
+        <h1 className="mb-4 text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl">
           Staff portal unavailable
         </h1>
-        <p className="leading-relaxed text-stone-600">
+        <p className="leading-relaxed text-charcoal">
           The staff portal is not yet available. Access is currently disabled while secure authentication and
           authorization are being implemented.
         </p>
         <button
           type="button"
           onClick={() => navigate('HOME')}
-          className="mt-8 w-full rounded-xl bg-stone-900 py-4 text-xs font-black uppercase tracking-widest text-white shadow-lg transition hover:bg-brand-600"
+          className="mt-8 min-h-[48px] w-full rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700"
         >
           Back to public site
         </button>
@@ -376,7 +376,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#fff4eb] font-sans text-stone-900">
+    <div className="flex min-h-screen flex-col bg-ivory font-sans text-charcoal">
       <Seo route={route} />
       <a href="#main-content" className="skip-link">
         Skip to main content
